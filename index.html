@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151719">
+<title>MY FITNESS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151719;color:white;font-family:Arial,sans-serif;font-size:19px;padding-bottom:85px}
+header{padding:24px 20px 8px}
+h1{font-size:32px;color:#f5a623;margin:0}
+h2{font-size:26px;margin:18px 0}
+p{color:#b9bec4}
+main{padding:10px 16px}
+.card{background:#25292d;border-radius:17px;padding:19px;margin:13px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.label{font-size:15px;color:#b9bec4}
+.number{font-size:34px;font-weight:bold;margin-top:8px}
+.accent{color:#f5a623}
+input,select{
+ width:100%;padding:16px;margin:8px 0 15px;
+ background:#353a40;color:white;border:1px solid #555;
+ border-radius:10px;font-size:19px
+}
+button{
+ border:0;border-radius:12px;padding:16px;
+ font-size:18px;font-weight:bold;background:#f5a623;
+ color:#171717;cursor:pointer
+}
+button.secondary{background:#41474d;color:white}
+button.danger{background:#713c3c;color:white}
+button:disabled{opacity:.4}
+.full{width:100%}
+.page{display:none}
+.page.active{display:block}
+.entry{border-bottom:1px solid #45494d;padding:13px 0;font-size:17px}
+.small{font-size:15px;color:#aaa}
+nav{position:fixed;bottom:0;left:0;right:0;background:#222629;display:flex;justify-content:space-around;padding:10px 2px;border-top:1px solid #45494d}
+nav button{background:none;color:#ddd;padding:8px 2px;font-size:13px;flex:1}
+nav button.active{color:#f5a623}
+.set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #45494d}
+.timer{text-align:center;font-size:48px;font-weight:bold;color:#f5a623;padding:12px}
+.badge{background:#384b3c;color:#8ee3a1;padding:6px 10px;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>MY FITNESS</h1>
+<p>Dein persönlicher Fitnessbegleiter</p>
+</header>
+<main>
+
+<section id="home" class="page active">
+<h2>Dein Dashboard</h2>
+<div class="grid">
+<div class="card">
+<div class="label">Trainings gesamt</div>
+<div class="number accent" id="totalSessions">0</div>
+</div>
+<div class="card">
+<div class="label">Letztes Training</div>
+<div class="number" style="font-size:23px" id="lastDate">–</div>
+</div>
+</div>
+<div class="card">
+<h2>Dein Ziel</h2>
+<p>Muskelaufbau und Fettabbau</p>
+<p class="accent">Stärker werden. Fortschritte sehen.</p>
+</div>
+<button class="full" onclick="startTraining()">TRAINING STARTEN</button>
+</section>
+
+<section id="training" class="page">
+<h2>Ganzkörpertraining</h2>
+<div class="card">
+<div class="label">TRAININGSDAUER</div>
+<div class="number accent" id="duration">00:00:00</div>
+<div class="small" id="sessionStatus">Noch kein Training gestartet</div>
+</div>
+
+<div id="trainingControls">
+<button class="full" onclick="startTraining()">TRAINING STARTEN</button>
+</div>
+
+<div id="activeWorkout" style="display:none">
+<div class="card">
+<h2>Übung auswählen</h2>
+<select id="exerciseSelect" onchange="selectExercise()">
+<option value="">Bitte Übung auswählen</option>
+<option>Bankdrücken</option>
+<option>Brustpresse</option>
+<option>Latzug</option>
+<option>Rudern am Kabelzug</option>
+<option>Schulterdrücken</option>
+<option>Seitheben</option>
+<option>Bizepscurls</option>
+<option>Trizepsdrücken</option>
+<option>Beinpresse</option>
+<option>Kniebeugen</option>
+<option>Beinbeuger</option>
+<option>Beinstrecker</option>
+<option>Wadenheben</option>
+<option>Bauchmaschine</option>
+</select>
+<label>Oder eigene Übung hinzufügen</label>
+<input id="customExercise" placeholder="Übungsname">
+<button class="secondary full" onclick="addExercise()">Übung hinzufügen</button>
+</div>
+
+<div class="card" id="exerciseCard" style="display:none">
+<h2 id="exerciseName">Übung</h2>
+<p id="lastPerformance">Noch keine früheren Werte</p>
+<div class="label">GEWICHT IN KG</div>
+<input id="kg" type="number" step="0.5" placeholder="z.B. 60">
+<div class="label">WIEDERHOLUNGEN</div>
+<input id="reps" type="number" placeholder="z.B. 10">
+<button class="full" onclick="addSet()">SATZ ABSCHLIESSEN</button>
+<div id="setList"></div>
+<p class="small">Standard: 2 Arbeitssätze pro Übung. Weitere Sätze sind möglich.</p>
+</div>
+
+<div class="card">
+<h2>Pausentimer</h2>
+<div class="timer" id="timer">01:30</div>
+<div class="grid">
+<button onclick="startTimer(90)">90 SEK.</button>
+<button onclick="startTimer(120)">120 SEK.</button>
+</div>
+<button class="secondary full" style="margin-top:10px" onclick="stopTimer()">TIMER STOPPEN</button>
+</div>
+
+<div class="card">
+<h2>Trainingsübersicht</h2>
+<div id="workoutSummary">Noch keine Sätze gespeichert.</div>
+</div>
+<button class="full" onclick="finishTraining()">TRAINING BEENDEN & SPEICHERN</button>
+<button class="danger full" style="margin-top:12px" onclick="cancelTraining()">TRAINING ABBRECHEN</button>
+</div>
+</section>
+
+<section id="history" class="page">
+<h2>Trainingshistorie</h2>
+<div class="card">
+<div class="label">ABGESCHLOSSENE TRAININGS</div>
+<div class="number accent" id="historyCount">0</div>
+</div>
+<div id="historyList"></div>
+</section>
+
+<section id="food" class="page">
+<h2>Ernährung</h2>
+<div class="card">
+<p>Hier ergänzen wir als Nächstes den Barcode-Scanner und die Lebensmitteldatenbank.</p>
+<div class="label">LEBENSMITTEL</div>
+<input id="foodName" placeholder="Lebensmittel">
+<div class="label">KALORIEN (KCAL)</div>
+<input id="foodCalories" type="number" placeholder="Kalorien">
+<div class="label">PROTEIN (G)</div>
+<input id="foodProtein" type="number" placeholder="Protein">
+<button class="full" onclick="addFood()">SPEICHERN</button>
+</div>
+<div class="card" id="foodList">Noch keine Einträge.</div>
+</section>
+
+<section id="body" class="page">
+<h2>Körpergewicht</h2>
+<div class="card">
+<div class="label">GEWICHT IN KG</div>
+<input id="bodyWeight" type="number" step="0.1" placeholder="z.B. 82.5">
+<button class="full" onclick="addWeight()">GEWICHT SPEICHERN</button>
+</div>
+<div class="card" id="weightList">Noch keine Messungen.</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
+<button onclick="showPage('training',this)">🏋<br>Training</button>
+<button onclick="showPage('history',this)">↗<br>Historie</button>
+<button onclick="showPage('food',this)">🥗<br>Ernährung</button>
+<button onclick="showPage('body',this)">◉<br>Körper</button>
+</nav>
+
+<script>
+const getData=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const saveData=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const getActive=()=>JSON.parse(localStorage.getItem('activeWorkout')||'null');
+let session=null;
+let timerInterval=null;
+let timerRemaining=90;
+let clockInterval=null;
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ update();
+}
+
+function persist(){
+ saveData('activeWorkout',session);
+}
+
+function startTraining(){
+ if(!session){
+  session={started:Date.now(),exercises:[]};
+  persist();
+ }
+ showPage('training',document.querySelectorAll('nav button')[1]);
+ renderSession();
+}
+
+function renderSession(){
+ document.getElementById('trainingControls').style.display='none';
+ document.getElementById('activeWorkout').style.display='block';
+ document.getElementById('sessionStatus').textContent='Training läuft';
+ renderSummary();
+ updateDuration();
+ if(clockInterval)clearInterval(clockInterval);
+ clockInterval=setInterval(updateDuration,1000);
+}
+
+function updateDuration(){
+ if(!session)return;
+ let sec=Math.floor((Date.now()-session.started)/1000);
+ let h=String(Math.floor(sec/3600)).padStart(2,'0');
+ let m=String(Math.floor(sec%3600/60)).padStart(2,'0');
+ let s=String(sec%60).padStart(2,'0');
+ document.getElementById('duration').textContent=`${h}:${m}:${s}`;
+}
+
+function selectExercise(){
+ let name=document.getElementById('exerciseSelect').value;
+ if(!name)return;
+ showExercise(name);
+}
+
+function addExercise(){
+ let name=document.getElementById('customExercise').value.trim();
+ if(!name)return alert('Bitte Übungsnamen eingeben.');
+ showExercise(name);
+ document.getElementById('customExercise').value='';
+}
+
+function showExercise(name){
+ document.getElementById('exerciseCard').style.display='block';
+ document.getElementById('exerciseName').textContent=name;
+ let old=getData('sessions').flatMap(s=>s.exercises||[])
+  .filter(e=>e.name===name).slice(-1)[0];
+ document.getElementById('lastPerformance').textContent=
+ old&&old.sets.length?
+ 'Letztes Training: '+old.sets.map(s=>s.kg+' kg × '+s.reps).join(', '):
+ 'Noch keine früheren Werte';
+ let ex=session.exercises.find(e=>e.name===name);
+ if(!ex){
+  ex={name,sets:[]};
+  session.exercises.push(ex);
+  persist();
+ }
+ document.getElementById('kg').value=old&&old.sets.length?old.sets[old.sets.length-1].kg:'';
+ document.getElementById('reps').value=old&&old.sets.length?old.sets[old.sets.length-1].reps:'';
+ renderSets(name);
+}
+
+function addSet(){
+ let name=document.getElementById('exerciseName').textContent;
+ let kg=Number(document.getElementById('kg').value);
+ let reps=Number(document.getElementById('reps').value);
+ if(kg<0||!Number.isFinite(kg)||reps<=0||!Number.isInteger(reps)){
+  return alert('Bitte Gewicht und gültige Wiederholungszahl eingeben.');
+ }
+ let ex=session.exercises.find(e=>e.name===name);
+ ex.sets.push({kg,reps});
+ persist();
+ renderSets(name);
+ renderSummary();
+ startTimer(90);
+ document.getElementById('kg').value=kg;
+ document.getElementById('reps').value='';
+}
+
+function renderSets(name){
+ let ex=session.exercises.find(e=>e.name===name);
+ document.getElementById('setList').innerHTML=ex.sets.map((s,i)=>
+ `<div class="set"><span>Satz ${i+1}</span><b>${s.kg} kg × ${s.reps}</b><span class="badge">Erledigt</span></div>`
+ ).join('');
+}
+
+function renderSummary(){
+ let total=0;
+ document.getElementById('workoutSummary').innerHTML=
+ session.exercises.map(e=>{
+ total+=e.sets.length;
+ return `<div class="entry"><b>${e.name}</b><br>${e.sets.length} Sätze · ${e.sets.map(s=>s.kg+' kg × '+s.reps).join(' / ')}</div>`;
+ }).join('')||'Noch keine Sätze gespeichert.';
+ document.getElementById('sessionStatus').textContent=
+ 'Training läuft · '+total+' Sätze erledigt';
+}
+
+function startTimer(seconds){
+ stopTimer();
+ timerRemaining=seconds;
+ renderTimer();
+ timerInterval=setInterval(()=>{
+  timerRemaining--;
+  renderTimer();
+  if(timerRemaining<=0){
+   stopTimer();
+   alert('Pause beendet! Weiter geht’s!');
+  }
+ },1000);
+}
+
+function renderTimer(){
+ let m=String(Math.floor(timerRemaining/60)).padStart(2,'0');
+ let s=String(timerRemaining%60).padStart(2,'0');
+ document.getElementById('timer').textContent=m+':'+s;
+}
+
+function stopTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;
+}
+
+function finishTraining(){
+ if(!session||!session.exercises.some(e=>e.sets.length)){
+  return alert('Bitte zuerst mindestens einen Satz speichern.');
+ }
+ if(!confirm('Training wirklich beenden und speichern?'))return;
+ const sessions=getData('sessions');
+ sessions.unshift({
+  started:session.started,
+  ended:Date.now(),
+  exercises:session.exercises
+ });
+ saveData('sessions',sessions);
+ session=null;
+ persist();
+ stopTimer();
+ if(clockInterval)clearInterval(clockInterval);
+ document.getElementById('activeWorkout').style.display='none';
+ document.getElementById('trainingControls').style.display='block';
+ document.getElementById('sessionStatus').textContent='Training gespeichert';
+ update();
+ alert('Training erfolgreich gespeichert!');
+ showPage('history',document.querySelectorAll('nav button')[2]);
+}
+
+function cancelTraining(){
+ if(!confirm('Training wirklich abbrechen? Die aktuelle Einheit geht verloren.'))return;
+ session=null;
+ persist();
+ stopTimer();
+ if(clockInterval)clearInterval(clockInterval);
+ document.getElementById('activeWorkout').style.display='none';
+ document.getElementById('trainingControls').style.display='block';
+ document.getElementById('sessionStatus').textContent='Training abgebrochen';
+ update();
+}
+
+function addFood(){
+ let name=document.getElementById('foodName').value.trim();
+ let calories=Number(document.getElementById('foodCalories').value);
+ let protein=Number(document.getElementById('foodProtein').value);
+ if(!name||calories<0||protein<0)return alert('Bitte Angaben prüfen.');
+ let foods=getData('food');
+ foods.unshift({name,calories,protein,date:new Date().toDateString()});
+ saveData('food',foods);
+ document.getElementById('foodName').value='';
+ document.getElementById('foodCalories').value='';
+ document.getElementById('foodProtein').value='';
+ update();
+}
+
+function addWeight(){
+ let kg=Number(document.getElementById('bodyWeight').value);
+ if(kg<=0)return alert('Bitte Gewicht eingeben.');
+ let weights=getData('weights');
+ weights.unshift({kg,date:new Date().toLocaleDateString('de-CH')});
+ saveData('weights',weights);
+ document.getElementById('bodyWeight').value='';
+ update();
+}
+
+function update(){
+ let sessions=getData('sessions');
+ let weights=getData('weights');
+ let foods=getData('food');
+ document.getElementById('totalSessions').textContent=sessions.length;
+ document.getElementById('historyCount').textContent=sessions.length;
+ document.getElementById('lastDate').textContent=sessions.length?
+ new Date(sessions[0].started).toLocaleDateString('de-CH'):'–';
+
+ document.getElementById('historyList').innerHTML=sessions.map(s=>{
+ let duration=Math.round((s.ended-s.started)/60000);
+ return `<div class="card"><h2>${new Date(s.started).toLocaleDateString('de-CH')}</h2>
+ <p>${duration} Minuten Trainingsdauer</p>
+ ${(s.exercises||[]).map(e=>`<div class="entry"><b>${e.name}</b><br>${e.sets.map(x=>x.kg+' kg × '+x.reps).join(' / ')}</div>`).join('')}</div>`;
+ }).join('')||'Noch keine Trainings vorhanden.';
+
+ let todayFoods=foods.filter(f=>f.date===new Date().toDateString());
+ document.getElementById('foodList').innerHTML=todayFoods.map(f=>
+ `<div class="entry">${f.name}<br>${f.calories} kcal · ${f.protein} g Protein</div>`
+ ).join('')||'Noch keine Einträge.';
+
+ document.getElementById('weightList').innerHTML=weights.map(w=>
+ `<div class="entry"><b>${w.kg} kg</b><br>${w.date}</div>`
+ ).join('')||'Noch keine Messungen.';
+}
+
+session=getActive();
+update();
+if(session)renderSession();
+</script>
+</body>
+</html>
