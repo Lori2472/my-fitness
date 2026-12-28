@@ -1,0 +1,1024 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151719">
+<title>MY FITNESS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#151719;color:white;
+ font-family:Arial,sans-serif;font-size:19px;
+ padding-bottom:90px
+}
+header{padding:22px 18px 8px}
+h1{color:#f5a623;font-size:32px;margin:0}
+h2{font-size:25px}
+h3{font-size:21px}
+p{color:#bbc0c5;line-height:1.5}
+main{padding:10px 15px}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:#252a2e;border-radius:16px;
+ padding:18px;margin:12px 0
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.label{font-size:15px;color:#bbc0c5}
+.number{font-size:34px;font-weight:bold}
+.accent{color:#f5a623}
+.small{font-size:14px;color:#bbc0c5}
+button{
+ background:#f5a623;color:#171717;border:0;
+ padding:16px;border-radius:12px;
+ font-size:18px;font-weight:bold;cursor:pointer
+}
+.full{width:100%;margin:6px 0}
+.secondary{background:#41474d;color:white}
+input,select{
+ width:100%;padding:15px;margin:8px 0;
+ background:#353a40;color:white;
+ border:1px solid #555;border-radius:10px;
+ font-size:19px
+}
+.entry{padding:13px 0;border-bottom:1px solid #45494d}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#222629;display:flex;
+ justify-content:space-around;padding:8px 2px;
+ border-top:1px solid #45494d
+}
+nav button{
+ background:none;color:white;font-size:12px;
+ padding:8px 2px;flex:1
+}
+nav button.active{color:#f5a623}
+.exercise{
+ background:#30353a;border-radius:12px;
+ padding:14px;margin:10px 0
+}
+.setrow{
+ display:grid;grid-template-columns:30px 1fr 1fr;
+ gap:8px;align-items:center
+}
+.setrow input{text-align:center}
+.timer{
+ text-align:center;font-size:44px;
+ color:#f5a623;font-weight:bold
+}
+.progress{
+ height:10px;background:#41474d;
+ border-radius:10px;overflow:hidden
+}
+.progress div{height:100%;background:#f5a623}
+
+/* MY FITNESS 4.2 - GYM KOMFORT */
+
+body{
+ font-size:21px;
+ line-height:1.5;
+}
+
+h1{font-size:36px}
+h2{font-size:29px}
+h3{font-size:25px}
+
+button{
+ min-height:58px;
+ font-size:21px;
+ padding:17px;
+ border-radius:14px;
+}
+
+input,select{
+ min-height:58px;
+ font-size:21px;
+ padding:16px;
+}
+
+.card{
+ padding:22px;
+ margin:15px 0;
+ border-radius:18px;
+}
+
+.exercise{
+ padding:20px;
+ margin:15px 0;
+ border:1px solid #41474d;
+}
+
+.exercise b{
+ font-size:23px;
+}
+
+.exercise p{
+ font-size:18px;
+}
+
+.setrow{
+ gap:12px;
+}
+
+.setrow input{
+ min-width:0;
+ min-height:65px;
+ font-size:23px;
+ font-weight:bold;
+ text-align:center;
+}
+
+nav button{
+ min-height:65px;
+ font-size:14px;
+ padding:10px 2px;
+}
+
+.label{
+ font-size:17px;
+}
+
+.small{
+ font-size:16px;
+}
+
+
+#authScreen{max-width:520px;margin:24px auto;padding:22px;background:#252a2e;border-radius:18px}
+#authScreen h2{color:#f5a623}
+#authMessage{min-height:28px;color:#f5a623;font-size:16px}
+#appShell[hidden],#authScreen[hidden]{display:none!important}
+#appShell{display:block}
+</style>
+</head>
+<body>
+<div id="authScreen">
+ <h2>MY FITNESS – Anmeldung</h2>
+ <p>Bitte melde dich an oder erstelle ein Konto. Deine Trainingsdaten werden danach sicher deinem persönlichen Konto zugeordnet.</p>
+ <label for="authEmail">E-Mail-Adresse</label>
+ <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.ch">
+ <label for="authPassword">Passwort</label>
+ <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen">
+ <button class="full" onclick="signIn()">ANMELDEN</button>
+ <button class="secondary full" onclick="signUp()">NEUES KONTO ERSTELLEN</button>
+ <div id="authMessage" role="status"></div>
+</div>
+<div id="appShell" hidden>
+<header>
+<h1>MY FITNESS</h1>
+<p>Dein persönlicher Fitnessbegleiter</p>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+<h2>Willkommen zurück!</h2>
+<div class="grid">
+ <div class="card">
+  <div class="label">Trainings gesamt</div>
+  <div class="number accent" id="totalSessions">0</div>
+ </div>
+ <div class="card">
+  <div class="label">Letztes Training</div>
+  <div class="number" id="lastDate">–</div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>Dein Ziel</h2>
+ <p>Muskelaufbau und Fettabbau</p>
+ <p class="accent">Jedes Training bringt dich weiter!</p>
+</div>
+
+<div class="card">
+ <h2>Training starten</h2>
+ <button class="full" onclick="startPlan('A')">
+ TRAINING A
+ </button>
+ <button class="full" onclick="startPlan('B')">
+ TRAINING B
+ </button>
+</div>
+
+<div class="card">
+ <h3>Letzte Trainings</h3>
+ <div id="recentHome">Noch keine Trainings vorhanden.</div>
+</div>
+</section>
+
+<section id="plans" class="page">
+<h2>Meine Trainingspläne</h2>
+<div class="card">
+ <h2>Training A</h2>
+ <p>Schwerpunkt Brust und Rücken</p>
+ <div id="planA"></div>
+ <button class="full" onclick="startPlan('A')">STARTEN</button>
+ <button class="secondary full" onclick="editPlan('A')">BEARBEITEN</button>
+</div>
+<div class="card">
+ <h2>Training B</h2>
+ <p>Schwerpunkt Schultern und Arme</p>
+ <div id="planB"></div>
+ <button class="full" onclick="startPlan('B')">STARTEN</button>
+ <button class="secondary full" onclick="editPlan('B')">BEARBEITEN</button>
+</div>
+<div class="card" id="planEditor" style="display:none">
+ <h2>Trainingsplan bearbeiten</h2>
+ <div id="editorExercises"></div>
+ <button class="full" onclick="savePlan()">SPEICHERN</button>
+</div>
+</section>
+
+<section id="workout" class="page">
+<h2 id="workoutTitle">Mein Training</h2>
+<div class="card">
+ <div class="label">TRAININGSDAUER</div>
+ <div class="number accent" id="duration">00:00:00</div>
+ <div class="progress"><div id="workoutProgress" style="width:0%"></div></div>
+ <p id="setProgress">0 Sätze abgeschlossen</p>
+</div>
+<div id="workoutExercises"></div>
+<div class="card">
+ <h2>Pausentimer</h2>
+ <div class="timer" id="timer">01:30</div>
+ <button class="full" onclick="startTimer(90)">90 SEKUNDEN</button>
+ <button class="secondary full" onclick="startTimer(120)">120 SEKUNDEN</button>
+ <button class="secondary full" onclick="stopTimer()">STOPP</button>
+</div>
+<button class="full" onclick="finishWorkout()">TRAINING BEENDEN</button>
+</section>
+
+<section id="library" class="page">
+<h2>Übungsbibliothek</h2>
+<input id="searchExercise" placeholder="Übung suchen..." oninput="renderLibrary()">
+<div id="libraryList"></div>
+</section>
+<section id="analysis" class="page">
+<h2>Meine Fortschrittsanalyse</h2>
+
+<div class="card">
+<h3>Kraftentwicklung</h3>
+<p>Wähle eine Übung und beobachte deine Entwicklung.</p>
+<select id="analysisExercise" onchange="renderAnalysis()">
+<option value="">Übung auswählen</option>
+</select>
+
+<select id="analysisPeriod" onchange="renderAnalysis()">
+<option value="3">Letzte 3 Monate</option>
+<option value="6">Letzte 6 Monate</option>
+<option value="12">Letzte 12 Monate</option>
+</select>
+
+<div id="analysisResult"></div>
+<div id="strengthChart"></div>
+</div>
+
+<div class="card">
+<h3>Trainingsvolumen</h3>
+<p>Gewicht × Wiederholungen über alle gespeicherten Sätze.</p>
+<div id="volumeResult"></div>
+</div>
+
+<div class="card">
+<h3>Deine persönlichen Rekorde</h3>
+<div id="recordResult"></div>
+</div>
+
+</section>
+<section id="history" class="page">
+<h2>Meine Fortschritte</h2>
+<div class="card">
+ <div class="label">TRAININGS GESAMT</div>
+ <div class="number accent" id="historyCount">0</div>
+</div>
+<div class="card">
+ <h2>Übung auswählen</h2>
+ <select id="historyExercise" onchange="renderExerciseHistory()">
+ <option value="">Übung auswählen</option>
+ </select>
+ <div id="exerciseHistory"></div>
+</div>
+<div id="historyList"></div>
+</section>
+
+<section id="food" class="page">
+<h2>Ernährung</h2>
+<div class="card">
+ <label>Lebensmittel</label>
+ <input id="foodName" placeholder="Lebensmittel">
+ <label>Kalorien</label>
+ <input id="foodCalories" type="number">
+ <label>Protein (g)</label>
+ <input id="foodProtein" type="number">
+ <button class="full" onclick="addFood()">SPEICHERN</button>
+</div>
+<div id="foodList" class="card"></div>
+</section>
+
+</main>
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
+<button onclick="showPage('plans',this)">▤<br>Pläne</button>
+<button onclick="showPage('library',this)">🏋<br>Übungen</button>
+<button onclick="showPage('history',this)">↗<br>Historie</button>
+<button onclick="showPage('analysis',this)">📈<br>Analyse</button>
+<button onclick="showPage('food',this)">🥗<br>Essen</button>
+</nav>
+<div style="position:fixed;top:8px;right:8px;z-index:10"><button class="secondary" style="min-height:40px;padding:8px 12px;font-size:14px" onclick="signOut()">ABMELDEN</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://gobjwjnmjjcmhrhkfsyl.supabase.co';
+const SUPABASE_KEY='sb_publishable_nqndB_kPHFZJRTJ2domVWg_Amxrag29';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let cloudSaveTimer=null;
+let appStarted=false;
+const getData=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const saveData=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave();};
+function showAuthMessage(message){document.getElementById('authMessage').textContent=message;}
+function setAuthBusy(busy){document.querySelectorAll('#authScreen button').forEach(b=>b.disabled=busy);}
+async function signUp(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){showAuthMessage('Bitte E-Mail-Adresse und Passwort eingeben.');return;}
+ if(password.length<6){showAuthMessage('Das Passwort muss mindestens 6 Zeichen haben.');return;}
+ setAuthBusy(true);showAuthMessage('Konto wird erstellt …');
+ const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://lori2472.github.io/my-fitness/'}});
+ setAuthBusy(false);
+ if(error){showAuthMessage('Registrierung nicht möglich: '+error.message);return;}
+ if(data.session){await activateUser(data.session.user);}
+ else{showAuthMessage('Fast geschafft! Bitte öffne die Bestätigungs-E-Mail von Supabase und bestätige deine Adresse. Danach kannst du dich hier anmelden.');}
+}
+async function signIn(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){showAuthMessage('Bitte E-Mail-Adresse und Passwort eingeben.');return;}
+ setAuthBusy(true);showAuthMessage('Anmeldung läuft …');
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ setAuthBusy(false);
+ if(error){showAuthMessage('Anmeldung fehlgeschlagen: Bitte E-Mail-Adresse und Passwort prüfen. ('+error.message+')');return;}
+ await activateUser(data.user);
+}
+async function signOut(){await supabaseClient.auth.signOut();currentUser=null;document.getElementById('appShell').hidden=true;document.getElementById('authScreen').hidden=false;showAuthMessage('Du bist abgemeldet.');}
+function localSnapshot(){return {sessions:getData('sessions'),plans:JSON.parse(localStorage.getItem('plans')||'null')||defaults,activeWorkout:JSON.parse(localStorage.getItem('activeWorkout')||'null'),food:getData('food')};}
+function applySnapshot(data){
+ if(!data)return;
+ localStorage.setItem('sessions',JSON.stringify(data.sessions||[]));
+ localStorage.setItem('plans',JSON.stringify(data.plans||defaults));
+ if(data.activeWorkout)localStorage.setItem('activeWorkout',JSON.stringify(data.activeWorkout));else localStorage.removeItem('activeWorkout');
+ localStorage.setItem('food',JSON.stringify(data.food||[]));
+ plans=JSON.parse(localStorage.getItem('plans'))||defaults;
+ session=JSON.parse(localStorage.getItem('activeWorkout')||'null');
+ if(!session||!session.started)session=null;
+}
+function scheduleCloudSave(){if(!currentUser)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,900);}
+async function saveCloudData(){
+ if(!currentUser)return;
+ const {error}=await supabaseClient.from('user_data').upsert({user_id:currentUser.id,data:localSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error)console.error('Cloud-Speicherung fehlgeschlagen:',error.message);
+}
+async function activateUser(user){
+ currentUser=user;showAuthMessage('Daten werden geladen …');
+ const {data,error}=await supabaseClient.from('user_data').select('data').eq('user_id',user.id).maybeSingle();
+ if(error){showAuthMessage('Daten konnten nicht geladen werden: '+error.message);return;}
+ if(data&&data.data){applySnapshot(data.data);}else{await saveCloudData();}
+ document.getElementById('authScreen').hidden=true;
+ document.getElementById('appShell').hidden=false;
+ startApp();
+}
+async function initAuth(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){showAuthMessage('Verbindung fehlgeschlagen: '+error.message);return;}
+ if(data.session){await activateUser(data.session.user);}else{document.getElementById('authScreen').hidden=false;}
+}
+
+
+const exercises=[
+{name:'Bankdrücken',muscle:'Brust',type:'Freie Gewichte'},
+{name:'Brustpresse',muscle:'Brust',type:'Gerät'},
+{name:'Butterfly',muscle:'Brust',type:'Gerät'},
+{name:'Latzug',muscle:'Rücken',type:'Gerät'},
+{name:'Rudern am Kabelzug',muscle:'Rücken',type:'Gerät'},
+{name:'Rudern mit Kurzhantel',muscle:'Rücken',type:'Freie Gewichte'},
+{name:'Kniebeugen',muscle:'Beine',type:'Freie Gewichte'},
+{name:'Beinpresse',muscle:'Beine',type:'Gerät'},
+{name:'Beinstrecker',muscle:'Beine',type:'Gerät'},
+{name:'Beinbeuger',muscle:'Beine',type:'Gerät'},
+{name:'Wadenheben',muscle:'Beine',type:'Gerät'},
+{name:'Schulterdrücken',muscle:'Schultern',type:'Freie Gewichte'},
+{name:'Seitheben',muscle:'Schultern',type:'Freie Gewichte'},
+{name:'Reverse Butterfly',muscle:'Schultern',type:'Gerät'},
+{name:'Bizepscurls',muscle:'Bizeps',type:'Freie Gewichte'},
+{name:'Trizepsdrücken',muscle:'Trizeps',type:'Gerät'},
+{name:'Bauchmaschine',muscle:'Bauch',type:'Gerät'},
+{name:'Plank',muscle:'Bauch',type:'Körpergewicht'}
+];
+
+const defaults={
+ A:['Bankdrücken','Latzug','Beinpresse','Beinbeuger','Schulterdrücken','Bauchmaschine'],
+ B:['Brustpresse','Rudern am Kabelzug','Kniebeugen','Beinstrecker','Seitheben','Bizepscurls','Trizepsdrücken']
+};
+
+let plans=JSON.parse(localStorage.getItem('plans')||'null')||defaults;
+let session=null;
+let editorPlan=null;
+let timerInterval=null;
+let clockInterval=null;
+let timerRemaining=90;
+
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ update();
+}
+
+function getSessions(){return getData('sessions')}
+
+function lastExercise(name){
+ let found=getSessions().flatMap(s=>s.exercises||[])
+ .filter(e=>e.name===name&&e.sets&&e.sets.length);
+ return found.length?found[found.length-1]:null;
+}
+
+function renderPlans(){
+ ['A','B'].forEach(k=>{
+  document.getElementById('plan'+k).innerHTML=
+  plans[k].map((name,i)=>
+  `<div class="entry"><b>${i+1}. ${escapeHTML(name)}</b><br>
+  <span class="small">2 Arbeitssätze</span></div>`
+  ).join('');
+ });
+}
+
+function editPlan(k){
+ editorPlan=k;
+ document.getElementById('planEditor').style.display='block';
+ document.getElementById('editorExercises').innerHTML=
+ exercises.map(e=>`
+ <label class="entry" style="display:flex;gap:12px;align-items:center">
+ <input style="width:25px;height:25px" type="checkbox"
+ value="${escapeHTML(e.name)}"
+ ${plans[k].includes(e.name)?'checked':''}>
+ <span><b>${escapeHTML(e.name)}</b><br>
+ <span class="small">${escapeHTML(e.muscle)} · ${escapeHTML(e.type)}</span></span>
+ </label>`).join('');
+}
+
+function savePlan(){
+ let selected=[...document.querySelectorAll('#editorExercises input:checked')]
+ .map(x=>x.value);
+ if(!selected.length)return alert('Bitte Übungen auswählen.');
+ plans[editorPlan]=selected;
+ localStorage.setItem('plans',JSON.stringify(plans));
+ scheduleCloudSave();
+ document.getElementById('planEditor').style.display='none';
+ renderPlans();
+ alert('Trainingsplan gespeichert.');
+}
+
+function startPlan(k){
+ if(session)return alert('Es läuft bereits ein Training.');
+ session={plan:k,started:Date.now(),exercises:[]};
+ saveData('activeWorkout',session);
+ document.getElementById('workoutTitle').textContent='Training '+k;
+ renderWorkout();
+ showPage('workout',document.querySelectorAll('nav button')[1]);
+ clockInterval=setInterval(updateDuration,1000);
+}
+
+function fieldId(name,i,type){
+ return 'f_'+encodeURIComponent(name).replace(/%/g,'_')+'_'+i+'_'+type;
+}
+
+function getExercise(name){
+ let e=session.exercises.find(x=>x.name===name);
+ if(!e){e={name,sets:[]};session.exercises.push(e)}
+ return e;
+}
+
+function setInput(name,i,s,old){
+ let previous=old&&old.sets[Math.min(i,old.sets.length-1)];
+ return `<div class="setrow">
+ <span>${i+1}</span>
+ <input id="${fieldId(name,i,'kg')}" type="number" step="0.5"
+ placeholder="${previous?previous.kg+' kg':'kg'}"
+ value="${s?s.kg:''}">
+ <input id="${fieldId(name,i,'reps')}" type="number"
+ placeholder="${previous?previous.reps+' Wdh.':'Wdh.'}"
+ value="${s?s.reps:''}">
+ </div>
+ <button class="full" onclick="saveSet('${encodeURIComponent(name)}',${i})">SATZ ${i+1} SPEICHERN</button>`;
+}
+
+function renderWorkout(){
+ if(!session)return;
+ document.getElementById('workoutExercises').innerHTML=
+ plans[session.plan].map(name=>{
+  let ex=session.exercises.find(e=>e.name===name)||{name,sets:[]};
+  let old=lastExercise(name);
+  let previous=old?old.sets.map(s=>s.kg+' kg × '+s.reps).join(' / '):'Noch keine Werte';
+  return `<div class="card">
+  <h3>${escapeHTML(name)}</h3>
+  <p class="small">Letztes Training: ${escapeHTML(previous)}</p>
+  <div class="tag">Zwei Standardsätze</div>
+  ${setInput(name,0,ex.sets[0],old)}
+  ${setInput(name,1,ex.sets[1],old)}
+  ${ex.sets.slice(2).map((s,i)=>setInput(name,i+2,s,old)).join('')}
+  <button class="secondary full" onclick="addExtraSet('${encodeURIComponent(name)}')">+ WEITERER SATZ</button>
+  </div>`;
+ }).join('');
+ renderProgress();
+}
+
+function saveSet(encoded,i){
+ let name=decodeURIComponent(encoded);
+ let kg=Number(document.getElementById(fieldId(name,i,'kg')).value);
+ let reps=Number(document.getElementById(fieldId(name,i,'reps')).value);
+ if(!Number.isFinite(kg)||kg<0||!Number.isInteger(reps)||reps<=0)
+ return alert('Bitte Gewicht und Wiederholungen prüfen.');
+ let ex=getExercise(name);
+ ex.sets[i]={kg,reps};
+ saveData('activeWorkout',session);
+ renderWorkout();
+}
+
+function addExtraSet(encoded){
+ let name=decodeURIComponent(encoded);
+ getExercise(name).sets.push(null);
+ saveData('activeWorkout',session);
+ renderWorkout();
+}
+
+function renderProgress(){
+ let total=session.exercises.reduce((n,e)=>n+e.sets.filter(Boolean).length,0);
+ let target=plans[session.plan].length*2;
+ document.getElementById('workoutProgress').style.width=
+ Math.min(100,total/target*100)+'%';
+ document.getElementById('setProgress').textContent=
+ total+' Sätze abgeschlossen · Ziel '+target;
+}
+
+function updateDuration(){
+ if(!session)return;
+ let sec=Math.floor((Date.now()-session.started)/1000);
+ document.getElementById('duration').textContent=
+ [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60]
+ .map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+function startTimer(seconds){
+ stopTimer();
+ timerRemaining=seconds;
+ renderTimer();
+ timerInterval=setInterval(()=>{
+ timerRemaining--;
+ renderTimer();
+ if(timerRemaining<=0){
+ stopTimer();
+ alert('Pause beendet! Weiter geht’s!');
+ }
+ },1000);
+}
+
+function stopTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;
+}
+
+function renderTimer(){
+ document.getElementById('timer').textContent=
+ String(Math.floor(timerRemaining/60)).padStart(2,'0')+':'+
+ String(timerRemaining%60).padStart(2,'0');
+}
+
+function finishWorkout(){
+ if(!session||!session.exercises.some(e=>e.sets.some(Boolean)))
+ return alert('Bitte mindestens einen Satz speichern.');
+ if(!confirm('Training beenden und speichern?'))return;
+ let sessions=getSessions();
+ sessions.unshift({
+ plan:session.plan,started:session.started,ended:Date.now(),
+ exercises:session.exercises.map(e=>({
+ name:e.name,sets:e.sets.filter(Boolean)
+ }))
+ });
+ saveData('sessions',sessions);
+ session=null;
+ localStorage.removeItem('activeWorkout');
+ stopTimer();
+ clearInterval(clockInterval);
+ update();
+ showPage('history',document.querySelectorAll('nav button')[3]);
+ alert('Training erfolgreich gespeichert!');
+}
+
+
+function renderLibrary(){
+
+ let q=(document.getElementById('searchExercise').value||'').toLowerCase();
+
+ const instructions={
+  'Bankdrücken':'Lege dich auf die Bank, greife die Hantel etwas breiter als schulterbreit und senke sie kontrolliert zur Brust. Drücke anschließend wieder nach oben.',
+  'Brustpresse':'Setze dich aufrecht hin. Drücke die Griffe kontrolliert nach vorne und kehre langsam in die Ausgangsposition zurück.',
+  'Butterfly':'Setze dich aufrecht hin. Führe die Arme vor der Brust zusammen und öffne sie anschließend langsam wieder.',
+  'Latzug':'Greife die Stange etwas breiter als schulterbreit. Ziehe sie kontrolliert Richtung obere Brust und lasse sie langsam wieder nach oben.',
+  'Rudern am Kabelzug':'Sitze aufrecht, ziehe den Griff Richtung Bauch und führe die Schulterblätter zusammen. Langsam zurückführen.',
+  'Rudern mit Kurzhantel':'Stütze dich mit einer Hand ab. Ziehe die Kurzhantel kontrolliert Richtung Hüfte und senke sie langsam.',
+  'Kniebeugen':'Stelle die Füße etwa schulterbreit auf. Beuge die Knie kontrolliert und halte den Rücken stabil. Drücke dich wieder nach oben.',
+  'Beinpresse':'Stelle die Füße auf die Plattform. Senke das Gewicht kontrolliert und drücke es wieder nach oben, ohne die Knie durchzudrücken.',
+  'Beinstrecker':'Setze dich an das Gerät. Strecke die Beine kontrolliert nach vorne und senke sie langsam ab.',
+  'Beinbeuger':'Beuge die Knie gegen den Widerstand des Geräts und führe die Bewegung langsam zurück.',
+  'Wadenheben':'Drücke dich über die Fußballen nach oben und senke die Fersen langsam wieder ab.',
+  'Schulterdrücken':'Drücke die Gewichte kontrolliert über den Kopf. Senke sie anschließend langsam bis auf Schulterhöhe.',
+  'Seitheben':'Hebe die Arme seitlich bis ungefähr auf Schulterhöhe. Verwende ein kontrolliertes Gewicht.',
+  'Reverse Butterfly':'Führe die Arme mit leicht gebeugten Ellbogen nach hinten und halte den Oberkörper stabil.',
+  'Bizepscurls':'Halte die Ellbogen am Körper. Beuge die Arme und senke die Gewichte kontrolliert wieder ab.',
+  'Trizepsdrücken':'Halte die Oberarme ruhig und drücke den Griff nach unten. Kehre langsam in die Ausgangsposition zurück.',
+  'Bauchmaschine':'Spanne die Bauchmuskulatur an und rolle den Oberkörper kontrolliert nach vorne.',
+  'Plank':'Stütze dich auf Unterarme und Zehenspitzen. Halte Kopf, Rücken und Becken möglichst in einer geraden Linie.'
+ };
+
+ const tips={
+  'Bankdrücken':'Schulterblätter stabil halten. Nicht mit Schwung arbeiten.',
+  'Brustpresse':'Rücken am Polster lassen und nicht ins Hohlkreuz fallen.',
+  'Butterfly':'Nicht zu weit nach hinten ziehen.',
+  'Latzug':'Nicht hinter den Kopf ziehen. Oberkörper stabil halten.',
+  'Rudern am Kabelzug':'Nicht mit dem Oberkörper nach hinten reißen.',
+  'Rudern mit Kurzhantel':'Rücken gerade halten und nicht verdrehen.',
+  'Kniebeugen':'Knie in Richtung der Fußspitzen führen.',
+  'Beinpresse':'Becken am Polster lassen. Knie nicht durchdrücken.',
+  'Beinstrecker':'Nicht mit Schwung arbeiten.',
+  'Beinbeuger':'Bewegung langsam und kontrolliert ausführen.',
+  'Wadenheben':'Die Bewegung vollständig und ohne Wippen ausführen.',
+  'Schulterdrücken':'Bauch anspannen und Rücken stabil halten.',
+  'Seitheben':'Schultern nicht hochziehen.',
+  'Reverse Butterfly':'Schultern tief halten.',
+  'Bizepscurls':'Ellbogen möglichst ruhig halten.',
+  'Trizepsdrücken':'Nur die Unterarme bewegen.',
+  'Bauchmaschine':'Nicht am Kopf ziehen.',
+  'Plank':'Becken weder durchhängen lassen noch zu hoch anheben.'
+ };
+
+ document.getElementById('libraryList').innerHTML=
+ exercises
+ .filter(e=>(e.name+' '+e.muscle+' '+e.type).toLowerCase().includes(q))
+ .map((e,i)=>`
+  <div class="exercise">
+   <h3>${escapeHTML(e.name)}</h3>
+   <p>${escapeHTML(e.muscle)} · ${escapeHTML(e.type)}</p>
+
+   <button class="full" onclick="toggleExercise(${exercises.indexOf(e)})">
+    ÜBUNG ANZEIGEN
+   </button>
+
+   <div id="exerciseDetail${exercises.indexOf(e)}" style="display:none">
+    <div class="card">
+     <h3>Ausführung</h3>
+     <p>${escapeHTML(instructions[e.name]||'Übung kontrolliert und mit stabiler Körperhaltung ausführen.')}</p>
+     <h3>Wichtiger Trainingstipp</h3>
+     <p class="accent">${escapeHTML(tips[e.name]||'Auf eine saubere Bewegungsausführung achten.')}</p>
+    </div>
+   </div>
+  </div>
+ `).join('');
+}
+
+function toggleExercise(index){
+ const el=document.getElementById('exerciseDetail'+index);
+ el.style.display=el.style.display==='none'?'block':'none';
+}
+
+function renderExerciseHistory(){
+ let name=document.getElementById('historyExercise').value;
+ let data=getSessions().slice().reverse().flatMap(s=>
+ (s.exercises||[]).filter(e=>e.name===name).map(e=>({
+ date:s.started,sets:e.sets||[]
+ }))
+ );
+ if(!name||!data.length){
+ document.getElementById('exerciseHistory').innerHTML=
+ 'Noch keine Trainingsdaten für diese Übung.';
+ return;
+ }
+ let best=Math.max(...data.flatMap(d=>d.sets.map(s=>s.kg)));
+ document.getElementById('exerciseHistory').innerHTML=`
+ <p>Höchstes eingetragenes Gewicht</p>
+ <div class="number accent">${best} kg</div>
+ ${data.slice().reverse().map(d=>{
+ let max=Math.max(...d.sets.map(s=>s.kg));
+ return `<div class="entry">
+ <b>${new Date(d.date).toLocaleDateString('de-CH')}</b><br>
+ ${d.sets.map(s=>s.kg+' kg × '+s.reps).join(' / ')}
+ <div class="progress"><div style="width:${max/best*100}%"></div></div>
+ </div>`;
+ }).join('')}`;
+}
+
+function renderHistory(){
+ let sessions=getSessions();
+ document.getElementById('historyCount').textContent=sessions.length;
+ let names=[...new Set(sessions.flatMap(s=>
+ (s.exercises||[]).map(e=>e.name)))].sort();
+ let select=document.getElementById('historyExercise');
+ let old=select.value;
+ select.innerHTML='<option value="">Übung auswählen</option>'+
+ names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+ if(names.includes(old))select.value=old;
+
+ renderExerciseHistory();
+
+ document.getElementById('historyList').innerHTML=
+ sessions.map(s=>{
+ let duration=Math.round((s.ended-s.started)/60000);
+ return `<div class="card">
+ <h3>Training ${escapeHTML(s.plan)}</h3>
+ <p>${new Date(s.started).toLocaleDateString('de-CH')} · ${duration} Minuten</p>
+ ${(s.exercises||[]).map(e=>`
+ <div class="entry"><b>${escapeHTML(e.name)}</b><br>
+ ${e.sets.map(x=>x.kg+' kg × '+x.reps).join(' / ')}
+ </div>`).join('')}
+ </div>`;
+ }).join('')||'<p>Noch keine Trainings gespeichert.</p>';
+}
+
+function addFood(){
+ let name=document.getElementById('foodName').value.trim();
+ let calories=Number(document.getElementById('foodCalories').value);
+ let protein=Number(document.getElementById('foodProtein').value);
+
+ if(!name||calories<0||protein<0)
+ return alert('Bitte Angaben prüfen.');
+
+ let foods=getData('food');
+ foods.unshift({
+ name,calories,protein,
+ date:new Date().toDateString()
+ });
+ saveData('food',foods);
+
+ document.getElementById('foodName').value='';
+ document.getElementById('foodCalories').value='';
+ document.getElementById('foodProtein').value='';
+ update();
+ alert('Lebensmittel gespeichert.');
+}
+
+function update(){
+ let sessions=getSessions();
+
+ document.getElementById('totalSessions').textContent=sessions.length;
+ document.getElementById('historyCount').textContent=sessions.length;
+
+ document.getElementById('lastDate').textContent=
+ sessions.length?
+ new Date(sessions[0].started).toLocaleDateString('de-CH'):'–';
+
+ document.getElementById('recentHome').innerHTML=
+ sessions.slice(0,3).map(s=>`
+ <div class="entry">
+ ${new Date(s.started).toLocaleDateString('de-CH')}
+ · Training ${escapeHTML(s.plan)}
+ </div>`).join('')||'Noch keine Trainings vorhanden.';
+
+ renderPlans();
+ renderLibrary();
+ renderHistory();
+
+ let foods=getData('food').filter(f=>
+ f.date===new Date().toDateString());
+
+ document.getElementById('foodList').innerHTML=
+ '<h3>Heute erfasst</h3>'+
+ (foods.map(f=>`
+ <div class="entry">
+ <b>${escapeHTML(f.name)}</b><br>
+ ${f.calories} kcal · Protein ${f.protein} g
+ </div>`).join('')||'Noch keine Lebensmittel erfasst.');
+}
+
+function renderAnalysis(){
+
+ const sessions=getSessions();
+ const exerciseSelect=document.getElementById('analysisExercise');
+
+ const names=exercises.map(e=>e.name);
+ const previous=exerciseSelect.value;
+
+ exerciseSelect.innerHTML=
+ '<option value="">Übung auswählen</option>' +
+ exercises.map(e=>
+  '<option value="'+escapeHTML(e.name)+'">'+
+  escapeHTML(e.name)+
+  '</option>'
+ ).join('');
+
+ if(names.includes(previous)){
+  exerciseSelect.value=previous;
+ }
+
+ exerciseSelect.innerHTML=
+ '<option value="">Übung auswählen</option>'+
+ names.map(n=>
+  `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`
+ ).join('');
+
+ if(names.includes(previous)){
+  exerciseSelect.value=previous;
+ }
+
+ const name=exerciseSelect.value;
+ const months=Number(document.getElementById('analysisPeriod').value);
+ const cutoff=Date.now()-months*30*24*60*60*1000;
+
+ const data=sessions
+  .filter(s=>s.started>=cutoff)
+  .flatMap(s=>(s.exercises||[])
+   .filter(e=>e.name===name)
+   .flatMap(e=>(e.sets||[]).map(set=>({
+    date:s.started,
+    kg:Number(set.kg),
+    reps:Number(set.reps)
+   })))
+  )
+  .filter(x=>x.kg>=0&&x.reps>0)
+  .sort((a,b)=>a.date-b.date);
+
+ const result=document.getElementById('analysisResult');
+
+
+ const chart=document.getElementById('strengthChart');
+
+ if(!name||!data.length){
+  chart.innerHTML='<p class="small">Noch keine Werte für das Diagramm vorhanden.</p>';
+ }else{
+
+  const grouped={};
+
+  data.forEach(x=>{
+   const day=new Date(x.date).toLocaleDateString('de-CH');
+   if(!grouped[day])grouped[day]=0;
+   grouped[day]=Math.max(grouped[day],x.kg);
+  });
+
+  const points=Object.entries(grouped);
+  const values=points.map(p=>p[1]);
+
+  const max=Math.max(...values);
+  const min=Math.min(...values);
+  const range=max-min||1;
+
+  const width=600;
+  const height=240;
+  const left=55;
+  const right=20;
+  const top=20;
+  const bottom=45;
+
+  const xPos=i=>left+i*(width-left-right)/Math.max(1,points.length-1);
+  const yPos=v=>top+(max-v)*(height-top-bottom)/range;
+
+  const line=points.map((p,i)=>
+   (i===0?'M':'L')+xPos(i)+','+yPos(p[1])
+  ).join(' ');
+
+  const circles=points.map((p,i)=>`
+   <circle cx="${xPos(i)}" cy="${yPos(p[1])}"
+    r="6" fill="#f5a623"/>
+  `).join('');
+
+  const labels=points.map((p,i)=>
+   i===0||i===points.length-1||i===Math.floor(points.length/2)?
+   `<text x="${xPos(i)}" y="${height-12}"
+    fill="#bbc0c5" font-size="15"
+    text-anchor="middle">${p[0]}</text>`:''
+  ).join('');
+
+  chart.innerHTML=`
+   <div class="card">
+    <h3>Kraftentwicklung</h3>
+    <div style="width:100%;overflow-x:auto">
+     <svg viewBox="0 0 ${width} ${height}"
+      style="width:100%;min-width:300px;height:auto">
+      <line x1="${left}" y1="${top}"
+       x2="${left}" y2="${height-bottom}"
+       stroke="#777"/>
+      <line x1="${left}" y1="${height-bottom}"
+       x2="${width-right}" y2="${height-bottom}"
+       stroke="#777"/>
+      <path d="${line}" fill="none"
+       stroke="#f5a623" stroke-width="4"
+       stroke-linecap="round" stroke-linejoin="round"/>
+      ${circles}
+      ${labels}
+      <text x="8" y="20" fill="#f5a623"
+       font-size="15">${max} kg</text>
+     </svg>
+    </div>
+    <p class="small">${points.length} Trainingseinheiten dargestellt.</p>
+   </div>
+  `;
+ }
+
+ if(!name){
+  result.innerHTML='<p>Bitte zuerst eine Übung auswählen.</p>';
+ }else if(!data.length){
+  result.innerHTML='<p>Keine Trainingsdaten im gewählten Zeitraum.</p>';
+ }else{
+
+  const best=Math.max(...data.map(x=>x.kg));
+  const first=data[0].kg;
+  const latest=data[data.length-1].kg;
+  const change=latest-first;
+
+  result.innerHTML=`
+   <div class="grid">
+    <div class="card">
+     <div class="label">Bestleistung</div>
+     <div class="number accent">${best} kg</div>
+    </div>
+    <div class="card">
+     <div class="label">Letzter Wert</div>
+     <div class="number">${latest} kg</div>
+    </div>
+   </div>
+   <p>Veränderung:
+   <b class="accent">${change>0?'+':''}${change} kg</b></p>
+   ${data.map(x=>`
+    <div class="entry">
+     ${new Date(x.date).toLocaleDateString('de-CH')}
+     · ${x.kg} kg × ${x.reps}
+    </div>`).join('')}
+  `;
+ }
+
+ let totalVolume=0;
+
+ sessions.filter(s=>s.started>=cutoff).forEach(s=>{
+  (s.exercises||[]).forEach(e=>{
+   if(!name||e.name===name){
+    (e.sets||[]).forEach(set=>{
+     totalVolume+=Number(set.kg)*Number(set.reps);
+    });
+   }
+  });
+ });
+
+ document.getElementById('volumeResult').innerHTML=`
+  <div class="number accent">
+   ${Math.round(totalVolume).toLocaleString('de-CH')} kg
+  </div>
+  <p class="small">Trainingsvolumen im gewählten Zeitraum.</p>
+ `;
+
+ const records={};
+
+ sessions.forEach(s=>{
+  (s.exercises||[]).forEach(e=>{
+   if(!name||e.name===name){
+    (e.sets||[]).forEach(set=>{
+     if(!records[e.name]||Number(set.kg)>records[e.name].kg){
+      records[e.name]={
+       kg:Number(set.kg),
+       reps:Number(set.reps)
+      };
+     }
+    });
+   }
+  });
+ });
+
+ document.getElementById('recordResult').innerHTML=
+ Object.entries(records).map(([n,x])=>`
+  <div class="entry">
+   <b>${escapeHTML(n)}</b><br>
+   <span class="accent">${x.kg} kg</span>
+   · ${x.reps} Wiederholungen
+  </div>
+ `).join('')||'Noch keine Rekorde vorhanden.';
+}
+
+function startApp(){
+ if(appStarted){update();renderAnalysis();return;}
+ appStarted=true;
+ session=getData('activeWorkout');
+ if(!session||!session.started)session=null;
+ update();
+ renderAnalysis();
+ if(session){showPage('workout',document.querySelectorAll('nav button')[1]);renderWorkout();clockInterval=setInterval(updateDuration,1000);}
+}
+initAuth();
+</script>
+</body>
+</html>
