@@ -144,10 +144,27 @@ nav button{
  font-size:16px;
 }
 
+
+#authScreen{max-width:520px;margin:24px auto;padding:22px;background:#252a2e;border-radius:18px}
+#authScreen h2{color:#f5a623}
+#authMessage{min-height:28px;color:#f5a623;font-size:16px}
+#appShell[hidden],#authScreen[hidden]{display:none!important}
+#appShell{display:block}
 </style>
 </head>
 <body>
-
+<div id="authScreen">
+ <h2>MY FITNESS – Anmeldung</h2>
+ <p>Bitte melde dich an oder erstelle ein Konto. Deine Trainingsdaten werden danach sicher deinem persönlichen Konto zugeordnet.</p>
+ <label for="authEmail">E-Mail-Adresse</label>
+ <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.ch">
+ <label for="authPassword">Passwort</label>
+ <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen">
+ <button class="full" onclick="signIn()">ANMELDEN</button>
+ <button class="secondary full" onclick="signUp()">NEUES KONTO ERSTELLEN</button>
+ <div id="authMessage" role="status"></div>
+</div>
+<div id="appShell" hidden>
 <header>
 <h1>MY FITNESS</h1>
 <p>Dein persönlicher Fitnessbegleiter</p>
@@ -308,10 +325,76 @@ nav button{
 <button onclick="showPage('analysis',this)">📈<br>Analyse</button>
 <button onclick="showPage('food',this)">🥗<br>Essen</button>
 </nav>
+<div style="position:fixed;top:8px;right:8px;z-index:10"><button class="secondary" style="min-height:40px;padding:8px 12px;font-size:14px" onclick="signOut()">ABMELDEN</button></div>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://gobjwjnmjjcmhrhkfsyl.supabase.co';
+const SUPABASE_KEY='sb_publishable_nqndB_kPHFZJRTJ2domVWg_Amxrag29';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let cloudSaveTimer=null;
+let appStarted=false;
 const getData=k=>JSON.parse(localStorage.getItem(k)||'[]');
-const saveData=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const saveData=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave();};
+function showAuthMessage(message){document.getElementById('authMessage').textContent=message;}
+function setAuthBusy(busy){document.querySelectorAll('#authScreen button').forEach(b=>b.disabled=busy);}
+async function signUp(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){showAuthMessage('Bitte E-Mail-Adresse und Passwort eingeben.');return;}
+ if(password.length<6){showAuthMessage('Das Passwort muss mindestens 6 Zeichen haben.');return;}
+ setAuthBusy(true);showAuthMessage('Konto wird erstellt …');
+ const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://lori2472.github.io/my-fitness/'}});
+ setAuthBusy(false);
+ if(error){showAuthMessage('Registrierung nicht möglich: '+error.message);return;}
+ if(data.session){await activateUser(data.session.user);}
+ else{showAuthMessage('Fast geschafft! Bitte öffne die Bestätigungs-E-Mail von Supabase und bestätige deine Adresse. Danach kannst du dich hier anmelden.');}
+}
+async function signIn(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){showAuthMessage('Bitte E-Mail-Adresse und Passwort eingeben.');return;}
+ setAuthBusy(true);showAuthMessage('Anmeldung läuft …');
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ setAuthBusy(false);
+ if(error){showAuthMessage('Anmeldung fehlgeschlagen: Bitte E-Mail-Adresse und Passwort prüfen. ('+error.message+')');return;}
+ await activateUser(data.user);
+}
+async function signOut(){await supabaseClient.auth.signOut();currentUser=null;document.getElementById('appShell').hidden=true;document.getElementById('authScreen').hidden=false;showAuthMessage('Du bist abgemeldet.');}
+function localSnapshot(){return {sessions:getData('sessions'),plans:JSON.parse(localStorage.getItem('plans')||'null')||defaults,activeWorkout:JSON.parse(localStorage.getItem('activeWorkout')||'null'),food:getData('food')};}
+function applySnapshot(data){
+ if(!data)return;
+ localStorage.setItem('sessions',JSON.stringify(data.sessions||[]));
+ localStorage.setItem('plans',JSON.stringify(data.plans||defaults));
+ if(data.activeWorkout)localStorage.setItem('activeWorkout',JSON.stringify(data.activeWorkout));else localStorage.removeItem('activeWorkout');
+ localStorage.setItem('food',JSON.stringify(data.food||[]));
+ plans=JSON.parse(localStorage.getItem('plans'))||defaults;
+ session=JSON.parse(localStorage.getItem('activeWorkout')||'null');
+ if(!session||!session.started)session=null;
+}
+function scheduleCloudSave(){if(!currentUser)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,900);}
+async function saveCloudData(){
+ if(!currentUser)return;
+ const {error}=await supabaseClient.from('user_data').upsert({user_id:currentUser.id,data:localSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error)console.error('Cloud-Speicherung fehlgeschlagen:',error.message);
+}
+async function activateUser(user){
+ currentUser=user;showAuthMessage('Daten werden geladen …');
+ const {data,error}=await supabaseClient.from('user_data').select('data').eq('user_id',user.id).maybeSingle();
+ if(error){showAuthMessage('Daten konnten nicht geladen werden: '+error.message);return;}
+ if(data&&data.data){applySnapshot(data.data);}else{await saveCloudData();}
+ document.getElementById('authScreen').hidden=true;
+ document.getElementById('appShell').hidden=false;
+ startApp();
+}
+async function initAuth(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){showAuthMessage('Verbindung fehlgeschlagen: '+error.message);return;}
+ if(data.session){await activateUser(data.session.user);}else{document.getElementById('authScreen').hidden=false;}
+}
+
 
 const exercises=[
 {name:'Bankdrücken',muscle:'Brust',type:'Freie Gewichte'},
@@ -399,6 +482,7 @@ function savePlan(){
  if(!selected.length)return alert('Bitte Übungen auswählen.');
  plans[editorPlan]=selected;
  localStorage.setItem('plans',JSON.stringify(plans));
+ scheduleCloudSave();
  document.getElementById('planEditor').style.display='none';
  renderPlans();
  alert('Trainingsplan gespeichert.');
@@ -925,19 +1009,16 @@ function renderAnalysis(){
  `).join('')||'Noch keine Rekorde vorhanden.';
 }
 
-// Gespeichertes Training wiederherstellen
-session=getData('activeWorkout');
-
-if(!session||!session.started)session=null;
-
-update();
-renderAnalysis();
-
-if(session){
- showPage('workout',document.querySelectorAll('nav button')[1]);
- renderWorkout();
- clockInterval=setInterval(updateDuration,1000);
+function startApp(){
+ if(appStarted){update();renderAnalysis();return;}
+ appStarted=true;
+ session=getData('activeWorkout');
+ if(!session||!session.started)session=null;
+ update();
+ renderAnalysis();
+ if(session){showPage('workout',document.querySelectorAll('nav button')[1]);renderWorkout();clockInterval=setInterval(updateDuration,1000);}
 }
+initAuth();
 </script>
 </body>
 </html>
