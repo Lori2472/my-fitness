@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-font="xl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -168,12 +168,112 @@ nav button{
 .muscle-note{font-size:13px!important;margin:8px 0 0!important;color:#aeb5ba!important;text-align:center}
 @media(max-width:360px){.muscle-panel{padding:9px}.muscle-view{padding:5px 1px}}
 
+
+/* Version 4.4 – Schriftgrössen & Fortschritt */
+html{font-size:27px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[data-font="normal"]{font-size:21px}
+html[data-font="large"]{font-size:24px}
+html[data-font="xl"]{font-size:27px}
+body{font-size:1rem;line-height:1.42;padding-bottom:95px;overflow-wrap:anywhere}
+header{padding:18px 15px 4px}
+h1{font-size:1.65rem;line-height:1.12}
+h2{font-size:1.35rem;line-height:1.2;margin:0.55em 0}
+h3{font-size:1.15rem;line-height:1.25;margin:0.55em 0}
+p{line-height:1.45}
+button,input,select{font-family:inherit;font-size:1rem;line-height:1.2}
+button{min-height:60px;padding:13px 12px;white-space:normal;overflow-wrap:anywhere}
+input,select{min-height:64px;padding:12px;max-width:100%;min-width:0}
+select{font-size:.94rem}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5a623;outline-offset:3px}
+.card{padding:16px;min-width:0}
+.exercise{padding:16px;min-width:0}
+.exercise b{font-size:1rem}
+.exercise p{font-size:.93rem}
+.label,.small{font-size:.83rem}
+.number{font-size:1.46rem;line-height:1.16;font-variant-numeric:tabular-nums}
+.timer{font-size:2rem;font-variant-numeric:tabular-nums}
+#lastDate{font-size:1.18rem}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid .card{padding:13px;margin:5px 0}
+.version-label{color:#f5a623;font-size:.72rem;margin:6px 0 12px}
+#authScreen{margin:18px auto;padding:18px;width:calc(100% - 24px)}
+#authMessage{font-size:.9rem}
+.header-actions{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.signout{min-height:44px;padding:10px;font-size:.73rem}
+.font-settings{background:#252a2e;border:1px solid #45494d;border-radius:14px;padding:10px 12px;margin:10px 0 14px}
+.font-settings summary{cursor:pointer;font-weight:bold;font-size:.89rem;min-height:40px;display:list-item;padding:7px 0}
+.font-settings summary::marker{color:#f5a623}
+.font-settings label{display:block;font-size:.83rem;color:#bbc0c5}
+.font-settings select{margin:8px 0 0}
+.setrow{grid-template-columns:25px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+.setrow>span{align-self:end;margin-bottom:23px;font-weight:bold;font-size:.9rem;color:#bbc0c5}
+.setrow label{display:block;font-size:.75rem;color:#d7dadd;min-width:0}
+.setrow input{display:block;min-height:72px;font-size:1.27rem;padding:8px 4px;width:100%;font-weight:bold;font-variant-numeric:tabular-nums}
+.setrow input::placeholder{color:#c6cbd0;opacity:.9}
+.tag{font-size:.83rem;color:#bbc0c5}
+#editorExercises input[type=checkbox]{flex:0 0 30px;width:30px!important;height:30px!important;min-height:30px;padding:0;accent-color:#f5a623}
+#editorExercises label span{min-width:0}
+nav{z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+nav button{min-height:52px;font-size:.82rem;padding:8px 3px;min-width:0;line-height:1.12}
+nav button.active{background:#38342a;color:#ffd17e}
+.muscle-panel{padding:12px}
+.muscle-panel h4{font-size:.99rem}
+.muscle-view span,.muscle-legend{font-size:.77rem}
+.muscle-note{font-size:.72rem!important}
+.muscle-panel p b{font-size:.93rem}
+.chart-block{margin:16px 0 24px;padding:14px 0;border-top:1px solid #45494d}
+.chart-block h3{margin:0 0 8px}
+.chart-svg{display:block;width:100%;max-width:520px;height:auto;margin:10px auto 0;background:#1c2023;border-radius:12px}
+.chart-dates{display:flex;justify-content:space-between;gap:12px;max-width:520px;margin:6px auto 0;font-size:.76rem;color:#d7dadd}
+.chart-dates span:last-child{text-align:right}
+.chart-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.chart-stat{background:#171b1e;padding:12px;border-radius:12px;min-width:0}
+.chart-stat .number{font-size:1.3rem;overflow-wrap:normal}
+.chart-note{font-size:.8rem;color:#d1d5d8;margin:8px 0}
+.analysis-details{border-top:1px solid #45494d;margin:15px 0 0;padding:12px 0}
+.analysis-details summary{cursor:pointer;font-weight:bold;color:#f5a623;font-size:.95rem;padding:8px 0}
+.analysis-entry{font-size:.91rem}
+.analysis-entry .small{font-size:.8rem}
+@media(max-width:600px){
+ body{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+ main{padding:8px 10px}
+ header{padding-left:12px;padding-right:12px}
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ nav button{white-space:normal;font-size:.81rem;min-height:49px;padding:7px 3px}
+ .grid{gap:8px}
+ .card{padding:14px}
+ .exercise{padding:12px}
+ .exercise .card{padding:12px}
+}
+@media(max-width:430px){
+ html[data-font="xl"] #home .grid{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ main{padding-left:7px;padding-right:7px}
+ .card{padding:12px}
+ .grid{grid-template-columns:1fr}
+ .chart-summary{grid-template-columns:1fr}
+ .number{font-size:1.4rem}
+ nav button{font-size:.74rem}
+ .setrow{gap:5px;grid-template-columns:21px minmax(0,1fr) minmax(0,1fr)}
+ .setrow input{font-size:1.14rem}
+}
+
 </style>
 </head>
 <body>
 <div id="authScreen">
  <h2>MY FITNESS – Anmeldung</h2>
-<p style="font-size:13px;color:#f5a623">Version 4.3 · Anatomie</p>
+<p class="version-label">Version 4.4 · Gym Komfort</p>
+ <details class="font-settings">
+ <summary>Schriftgrösse: <span class="font-size-name">Extra gross</span></summary>
+ <label for="authFontSize">Anzeige anpassen</label>
+ <select id="authFontSize" class="font-size-select" onchange="setFontSize(this.value)">
+  <option value="normal">Normal</option>
+  <option value="large">Gross</option>
+  <option value="xl" selected>Extra gross</option>
+ </select>
+</details>
  <p>Bitte melde dich an oder erstelle ein Konto. Deine Trainingsdaten werden danach sicher deinem persönlichen Konto zugeordnet.</p>
  <label for="authEmail">E-Mail-Adresse</label>
  <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.ch">
@@ -185,9 +285,17 @@ nav button{
 </div>
 <div id="appShell" hidden>
 <header>
-<h1>MY FITNESS</h1>
-<p style="font-size:13px;color:#f5a623">Version 4.3 · Anatomie</p>
-<p>Dein persönlicher Fitnessbegleiter</p>
+<div class="header-actions"><h1>MY FITNESS</h1><button class="secondary signout" onclick="signOut()">ABMELDEN</button></div>
+<p class="version-label">Version 4.4 · Gym Komfort</p>
+<details class="font-settings">
+ <summary>Schriftgrösse: <span class="font-size-name">Extra gross</span></summary>
+ <label for="appFontSize">Anzeige anpassen</label>
+ <select id="appFontSize" class="font-size-select" onchange="setFontSize(this.value)">
+  <option value="normal">Normal</option>
+  <option value="large">Gross</option>
+  <option value="xl" selected>Extra gross</option>
+ </select>
+</details>
 </header>
 
 <main>
@@ -278,14 +386,17 @@ nav button{
 <h2>Meine Fortschrittsanalyse</h2>
 
 <div class="card">
-<h3>Kraftentwicklung</h3>
-<p>Wähle eine Übung und beobachte deine Entwicklung.</p>
+<h3>Gewicht &amp; Wiederholungen</h3>
+<p>Wähle eine Übung und einen Zeitraum.</p>
+<label for="analysisExercise" class="label">Übung</label>
 <select id="analysisExercise" onchange="renderAnalysis()">
 <option value="">Übung auswählen</option>
 </select>
 
+<label for="analysisPeriod" class="label">Zeitraum</label>
 <select id="analysisPeriod" onchange="renderAnalysis()">
-<option value="3">Letzte 3 Monate</option>
+<option value="all">Alle Trainings</option>
+<option value="3" selected>Letzte 3 Monate</option>
 <option value="6">Letzte 6 Monate</option>
 <option value="12">Letzte 12 Monate</option>
 </select>
@@ -337,17 +448,35 @@ nav button{
 </section>
 
 </main>
-<nav>
-<button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
-<button onclick="showPage('plans',this)">▤<br>Pläne</button>
-<button onclick="showPage('library',this)">🏋<br>Übungen</button>
-<button onclick="showPage('history',this)">↗<br>Historie</button>
-<button onclick="showPage('analysis',this)">📈<br>Analyse</button>
-<button onclick="showPage('food',this)">🥗<br>Essen</button>
+<nav aria-label="Hauptnavigation">
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('plans',this)">Pläne</button>
+<button onclick="showPage('library',this)">Übungen</button>
+<button onclick="showPage('history',this)">Historie</button>
+<button onclick="showPage('analysis',this)">Analyse</button>
+<button onclick="showPage('food',this)">Essen</button>
 </nav>
-<div style="position:fixed;top:8px;right:8px;z-index:10"><button class="secondary" style="min-height:40px;padding:8px 12px;font-size:14px" onclick="signOut()">ABMELDEN</button></div>
+
 </div>
 
+<script>
+/* Anzeigepräferenz getrennt von den Trainings- und Cloud-Daten speichern. */
+function setFontSize(size){
+ const labels={normal:'Normal',large:'Gross',xl:'Extra gross'};
+ if(!Object.prototype.hasOwnProperty.call(labels,size))size='xl';
+ document.documentElement.dataset.font=size;
+ document.querySelectorAll('.font-size-name').forEach(el=>el.textContent=labels[size]);
+ document.querySelectorAll('.font-size-select').forEach(el=>el.value=size);
+ try{localStorage.setItem('myFitnessFontSize',size);}catch(err){}
+}
+let preferredFont='xl';
+try{preferredFont=localStorage.getItem('myFitnessFontSize')||'xl';}catch(err){}
+setFontSize(preferredFont);
+if('ResizeObserver' in window){
+ const nav=document.querySelector('nav');
+ new ResizeObserver(()=>{if(nav.getBoundingClientRect().height>0)document.body.style.paddingBottom=(nav.getBoundingClientRect().height+15)+'px';}).observe(nav);
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://gobjwjnmjjcmhrhkfsyl.supabase.co';
@@ -462,6 +591,7 @@ function showPage(id,btn){
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  if(btn)btn.classList.add('active');
  update();
+ if(id==='analysis')renderAnalysis();
 }
 
 function getSessions(){return getData('sessions')}
@@ -532,12 +662,12 @@ function setInput(name,i,s,old){
  let previous=old&&old.sets[Math.min(i,old.sets.length-1)];
  return `<div class="setrow">
  <span>${i+1}</span>
- <input id="${fieldId(name,i,'kg')}" type="number" step="0.5"
- placeholder="${previous?previous.kg+' kg':'kg'}"
- value="${s?s.kg:''}">
- <input id="${fieldId(name,i,'reps')}" type="number"
- placeholder="${previous?previous.reps+' Wdh.':'Wdh.'}"
- value="${s?s.reps:''}">
+ <label>Gewicht (kg)<input id="${fieldId(name,i,'kg')}" type="number" step="0.5" inputmode="decimal"
+ placeholder="${previous?previous.kg:'–'}"
+ value="${s?s.kg:''}" aria-label="Gewicht in Kilogramm, Satz ${i+1}"></label>
+ <label>Wdh.<input id="${fieldId(name,i,'reps')}" type="number" inputmode="numeric"
+ placeholder="${previous?previous.reps:'–'}"
+ value="${s?s.reps:''}" aria-label="Wiederholungen, Satz ${i+1}"></label>
  </div>
  <button class="full" onclick="saveSet('${encodeURIComponent(name)}',${i})">SATZ ${i+1} SPEICHERN</button>`;
 }
@@ -888,205 +1018,110 @@ function update(){
  </div>`).join('')||'Noch keine Lebensmittel erfasst.');
 }
 
-function renderAnalysis(){
 
+// Progressionsdaten: ein vergleichbarer Punkt pro abgeschlossenem Training.
+// Bei mehreren Sätzen mit demselben Höchstgewicht zählt der Satz mit den meisten Wdh.
+function progressionPoints(sessions,name,cutoff){
+ return sessions.filter(s=>Number.isFinite(Number(s.started))&&Number(s.started)>=cutoff)
+ .map(s=>{
+  const sets=(s.exercises||[]).filter(e=>e.name===name).flatMap(e=>e.sets||[])
+   .filter(set=>set&&set.kg!==null&&set.kg!==''&&set.reps!==null&&set.reps!==''&&
+     Number.isFinite(Number(set.kg))&&Number(set.kg)>=0&&Number.isFinite(Number(set.reps))&&Number(set.reps)>0)
+   .map(set=>({kg:Number(set.kg),reps:Number(set.reps)}));
+  if(!sets.length)return null;
+  const best=sets.reduce((a,b)=>b.kg>a.kg||(b.kg===a.kg&&b.reps>a.reps)?b:a);
+  return {date:Number(s.started),kg:best.kg,reps:best.reps,sets};
+ }).filter(Boolean).sort((a,b)=>a.date-b.date);
+}
+function formatProgressNumber(n){return n.toLocaleString('de-CH',{maximumFractionDigits:2});}
+function progressChart(points,key,title,unit,note){
+ const values=points.map(p=>p[key]);
+ const min=Math.min(...values),max=Math.max(...values);
+ const span=max-min;
+ const padding=span?span*.15:Math.max(key==='reps'?1:2.5,Math.abs(max)*.05);
+ const stepBase=Math.max(key==='reps'?1:.5,(span+2*padding)/2);
+ const magnitude=10**Math.floor(Math.log10(stepBase));
+ const step=[1,2,2.5,5,10].map(x=>x*magnitude).find(x=>x>=stepBase)||stepBase;
+ const lo=Math.max(0,Math.floor((min-padding)/step)*step);
+ const hi=Math.max(Math.ceil((max+padding)/step)*step,lo+2*step);
+ const w=320,h=192,left=64,right=14,top=19,bottom=24;
+ const px=i=>points.length===1?(left+w-right)/2:left+i*(w-left-right)/Math.max(1,points.length-1);
+ const py=v=>top+(hi-v)*(h-top-bottom)/(hi-lo);
+ const line=values.map((v,i)=>(i?'L':'M')+px(i).toFixed(2)+','+py(v).toFixed(2)).join(' ');
+ const ticks=[lo,(lo+hi)/2,hi];
+ const grid=ticks.map(v=>`<line x1="${left}" y1="${py(v)}" x2="${w-right}" y2="${py(v)}" stroke="#525960" stroke-dasharray="4 4"/>
+  <text x="${left-8}" y="${py(v)+5}" text-anchor="end" font-size="15" fill="#d9dde0">${formatProgressNumber(v)}</text>`).join('');
+ const dots=values.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="${i===values.length-1?5.5:values.length>30?2:4}" fill="#f5a623" stroke="#1c2023" stroke-width="1.2"><title>${new Date(points[i].date).toLocaleDateString('de-CH')}: ${formatProgressNumber(v)} ${unit}</title></circle>`).join('');
+ const first=points[0],last=points[points.length-1];
+ const change=Math.round((last[key]-first[key])*100)/100;
+ const changeText=points.length<2?'Noch kein Vergleich':(change>0?'+':'')+formatProgressNumber(change)+' '+unit+' seit erstem Wert';
+ const firstDate=new Date(first.date).toLocaleDateString('de-CH');
+ const lastDate=new Date(last.date).toLocaleDateString('de-CH');
+ return `<section class="chart-block">
+  <h3>${title}</h3>
+  <div class="chart-summary">
+   <div class="chart-stat"><div class="label">Letztes Training</div><div class="number accent">${formatProgressNumber(last[key])} ${unit}</div></div>
+   <div class="chart-stat"><div class="label">Veränderung</div><div class="number">${points.length<2?'–':(change>0?'+':'')+formatProgressNumber(change)+' '+unit}</div></div>
+  </div>
+  <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}, von ${formatProgressNumber(first[key])} bis ${formatProgressNumber(last[key])} ${unit}">
+   ${grid}<line x1="${left}" y1="${top}" x2="${left}" y2="${h-bottom}" stroke="#777"/>
+   <line x1="${left}" y1="${h-bottom}" x2="${w-right}" y2="${h-bottom}" stroke="#777"/>
+   ${values.length>1?`<path d="${line}" stroke="#f5a623" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+   ${dots}
+  </svg>
+  <div class="chart-dates"><span>${firstDate}</span>${points.length>1?`<span>${lastDate}</span>`:''}</div>
+  <p class="chart-note">${note} · ${points.length} ${points.length===1?'Training':'Trainings'}. ${changeText}.</p>
+ </section>`;
+}
+function renderAnalysis(){
  const sessions=getSessions();
  const exerciseSelect=document.getElementById('analysisExercise');
-
- const names=exercises.map(e=>e.name);
+ const names=[...new Set([...exercises.map(e=>e.name),...sessions.flatMap(s=>(s.exercises||[]).map(e=>e.name))])];
  const previous=exerciseSelect.value;
-
- exerciseSelect.innerHTML=
- '<option value="">Übung auswählen</option>' +
- exercises.map(e=>
-  '<option value="'+escapeHTML(e.name)+'">'+
-  escapeHTML(e.name)+
-  '</option>'
- ).join('');
-
- if(names.includes(previous)){
-  exerciseSelect.value=previous;
- }
-
- exerciseSelect.innerHTML=
- '<option value="">Übung auswählen</option>'+
- names.map(n=>
-  `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`
- ).join('');
-
- if(names.includes(previous)){
-  exerciseSelect.value=previous;
- }
-
+ exerciseSelect.innerHTML='<option value="">Übung auswählen</option>'+names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+ if(names.includes(previous))exerciseSelect.value=previous;
  const name=exerciseSelect.value;
- const months=Number(document.getElementById('analysisPeriod').value);
- const cutoff=Date.now()-months*30*24*60*60*1000;
-
- const data=sessions
-  .filter(s=>s.started>=cutoff)
-  .flatMap(s=>(s.exercises||[])
-   .filter(e=>e.name===name)
-   .flatMap(e=>(e.sets||[]).map(set=>({
-    date:s.started,
-    kg:Number(set.kg),
-    reps:Number(set.reps)
-   })))
-  )
-  .filter(x=>x.kg>=0&&x.reps>0)
-  .sort((a,b)=>a.date-b.date);
-
+ const period=document.getElementById('analysisPeriod').value;
+ const cutoff=period==='all'?-Infinity:Date.now()-Number(period)*30*24*60*60*1000;
  const result=document.getElementById('analysisResult');
-
-
  const chart=document.getElementById('strengthChart');
-
- if(!name||!data.length){
-  chart.innerHTML='<p class="small">Noch keine Werte für das Diagramm vorhanden.</p>';
- }else{
-
-  const grouped={};
-
-  data.forEach(x=>{
-   const day=new Date(x.date).toLocaleDateString('de-CH');
-   if(!grouped[day])grouped[day]=0;
-   grouped[day]=Math.max(grouped[day],x.kg);
-  });
-
-  const points=Object.entries(grouped);
-  const values=points.map(p=>p[1]);
-
-  const max=Math.max(...values);
-  const min=Math.min(...values);
-  const range=max-min||1;
-
-  const width=600;
-  const height=240;
-  const left=55;
-  const right=20;
-  const top=20;
-  const bottom=45;
-
-  const xPos=i=>left+i*(width-left-right)/Math.max(1,points.length-1);
-  const yPos=v=>top+(max-v)*(height-top-bottom)/range;
-
-  const line=points.map((p,i)=>
-   (i===0?'M':'L')+xPos(i)+','+yPos(p[1])
-  ).join(' ');
-
-  const circles=points.map((p,i)=>`
-   <circle cx="${xPos(i)}" cy="${yPos(p[1])}"
-    r="6" fill="#f5a623"/>
-  `).join('');
-
-  const labels=points.map((p,i)=>
-   i===0||i===points.length-1||i===Math.floor(points.length/2)?
-   `<text x="${xPos(i)}" y="${height-12}"
-    fill="#bbc0c5" font-size="15"
-    text-anchor="middle">${p[0]}</text>`:''
-  ).join('');
-
-  chart.innerHTML=`
-   <div class="card">
-    <h3>Kraftentwicklung</h3>
-    <div style="width:100%;overflow-x:auto">
-     <svg viewBox="0 0 ${width} ${height}"
-      style="width:100%;min-width:300px;height:auto">
-      <line x1="${left}" y1="${top}"
-       x2="${left}" y2="${height-bottom}"
-       stroke="#777"/>
-      <line x1="${left}" y1="${height-bottom}"
-       x2="${width-right}" y2="${height-bottom}"
-       stroke="#777"/>
-      <path d="${line}" fill="none"
-       stroke="#f5a623" stroke-width="4"
-       stroke-linecap="round" stroke-linejoin="round"/>
-      ${circles}
-      ${labels}
-      <text x="8" y="20" fill="#f5a623"
-       font-size="15">${max} kg</text>
-     </svg>
-    </div>
-    <p class="small">${points.length} Trainingseinheiten dargestellt.</p>
-   </div>
-  `;
- }
-
+ const points=name?progressionPoints(sessions,name,cutoff):[];
  if(!name){
-  result.innerHTML='<p>Bitte zuerst eine Übung auswählen.</p>';
- }else if(!data.length){
+  result.innerHTML='<p class="small">Wähle eine Übung, um deine Fortschritte zu sehen.</p>';
+  chart.innerHTML='';
+ }else if(!points.length){
   result.innerHTML='<p>Keine Trainingsdaten im gewählten Zeitraum.</p>';
+  chart.innerHTML='';
  }else{
-
-  const best=Math.max(...data.map(x=>x.kg));
-  const first=data[0].kg;
-  const latest=data[data.length-1].kg;
-  const change=latest-first;
-
-  result.innerHTML=`
-   <div class="grid">
-    <div class="card">
-     <div class="label">Bestleistung</div>
-     <div class="number accent">${best} kg</div>
-    </div>
-    <div class="card">
-     <div class="label">Letzter Wert</div>
-     <div class="number">${latest} kg</div>
-    </div>
-   </div>
-   <p>Veränderung:
-   <b class="accent">${change>0?'+':''}${change} kg</b></p>
-   ${data.map(x=>`
-    <div class="entry">
-     ${new Date(x.date).toLocaleDateString('de-CH')}
-     · ${x.kg} kg × ${x.reps}
-    </div>`).join('')}
-  `;
+  const best=Math.max(...points.map(p=>p.kg));
+  result.innerHTML=`<div class="chart-stat"><div class="label">Bestleistung im Zeitraum</div><div class="number accent">${formatProgressNumber(best)} kg</div></div>`;
+  chart.innerHTML=progressChart(points,'kg','Gewichtsentwicklung','kg','Höchstes Gewicht pro Training')+
+   progressChart(points,'reps','Wiederholungen','Wdh.','Wiederholungen im Satz mit dem jeweils höchsten Gewicht')+
+   `<details class="analysis-details"><summary>Alle Trainingswerte anzeigen</summary>
+    ${points.slice().reverse().map(p=>`<div class="entry analysis-entry">
+    <b>${new Date(p.date).toLocaleDateString('de-CH')}</b><br>
+    <span class="accent">${formatProgressNumber(p.kg)} kg × ${p.reps} Wdh.</span><br>
+    <span class="small">Alle Sätze: ${p.sets.map(x=>formatProgressNumber(x.kg)+' kg × '+x.reps).join(' / ')}</span></div>`).join('')}
+   </details>`;
  }
-
  let totalVolume=0;
-
- sessions.filter(s=>s.started>=cutoff).forEach(s=>{
-  (s.exercises||[]).forEach(e=>{
-   if(!name||e.name===name){
-    (e.sets||[]).forEach(set=>{
-     totalVolume+=Number(set.kg)*Number(set.reps);
-    });
-   }
-  });
- });
-
- document.getElementById('volumeResult').innerHTML=`
-  <div class="number accent">
-   ${Math.round(totalVolume).toLocaleString('de-CH')} kg
-  </div>
-  <p class="small">Trainingsvolumen im gewählten Zeitraum.</p>
- `;
-
  const records={};
-
  sessions.forEach(s=>{
   (s.exercises||[]).forEach(e=>{
-   if(!name||e.name===name){
-    (e.sets||[]).forEach(set=>{
-     if(!records[e.name]||Number(set.kg)>records[e.name].kg){
-      records[e.name]={
-       kg:Number(set.kg),
-       reps:Number(set.reps)
-      };
-     }
-    });
-   }
+   if(name&&e.name!==name)return;
+   (e.sets||[]).forEach(set=>{
+    if(!set)return;
+    const kg=Number(set.kg),reps=Number(set.reps);
+    if(!Number.isFinite(kg)||kg<0||!Number.isFinite(reps)||reps<=0)return;
+    if(s.started>=cutoff)totalVolume+=kg*reps;
+    const old=records[e.name];
+    if(!old||kg>old.kg||(kg===old.kg&&reps>old.reps))records[e.name]={kg,reps};
+   });
   });
  });
-
- document.getElementById('recordResult').innerHTML=
- Object.entries(records).map(([n,x])=>`
-  <div class="entry">
-   <b>${escapeHTML(n)}</b><br>
-   <span class="accent">${x.kg} kg</span>
-   · ${x.reps} Wiederholungen
-  </div>
- `).join('')||'Noch keine Rekorde vorhanden.';
+ document.getElementById('volumeResult').innerHTML=`<div class="number accent">${Math.round(totalVolume).toLocaleString('de-CH')} kg</div><p class="small">Trainingsvolumen im gewählten Zeitraum.</p>`;
+ document.getElementById('recordResult').innerHTML=Object.entries(records).map(([n,x])=>`
+ <div class="entry"><b>${escapeHTML(n)}</b><br><span class="accent">${formatProgressNumber(x.kg)} kg</span> · ${x.reps} Wiederholungen</div>`).join('')||'Noch keine Rekorde vorhanden.';
 }
 
 function startApp(){
