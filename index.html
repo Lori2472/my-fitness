@@ -259,12 +259,15 @@ nav button.active{background:#38342a;color:#ffd17e}
  .setrow input{font-size:1.14rem}
 }
 
+[hidden]{display:none!important}
+.workout-close:disabled{opacity:.65;cursor:wait}
+.workout-close-status{color:#f5a623;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="authScreen">
  <h2>MY FITNESS – Anmeldung</h2>
-<p class="version-label">Version 4.4 · Gym Komfort</p>
+<p class="version-label">Version 4.4.1 · Gym Komfort</p>
  <details class="font-settings">
  <summary>Schriftgrösse: <span class="font-size-name">Extra gross</span></summary>
  <label for="authFontSize">Anzeige anpassen</label>
@@ -286,7 +289,7 @@ nav button.active{background:#38342a;color:#ffd17e}
 <div id="appShell" hidden>
 <header>
 <div class="header-actions"><h1>MY FITNESS</h1><button class="secondary signout" onclick="signOut()">ABMELDEN</button></div>
-<p class="version-label">Version 4.4 · Gym Komfort</p>
+<p class="version-label">Version 4.4.1 · Gym Komfort</p>
 <details class="font-settings">
  <summary>Schriftgrösse: <span class="font-size-name">Extra gross</span></summary>
  <label for="appFontSize">Anzeige anpassen</label>
@@ -320,13 +323,15 @@ nav button.active{background:#38342a;color:#ffd17e}
 </div>
 
 <div class="card">
- <h2>Training starten</h2>
- <button class="full" onclick="startPlan('A')">
- TRAINING A
- </button>
- <button class="full" onclick="startPlan('B')">
- TRAINING B
- </button>
+ <div id="newTrainingControls">
+  <h2>Training starten</h2>
+  <button class="full" onclick="startPlan('A')">TRAINING A</button>
+  <button class="full" onclick="startPlan('B')">TRAINING B</button>
+ </div>
+ <div id="runningTrainingControls" hidden>
+  <h2>Training läuft</h2>
+  <button class="full" onclick="openWorkout()">TRAINING FORTSETZEN</button>
+ </div>
 </div>
 
 <div class="card">
@@ -365,6 +370,9 @@ nav button.active{background:#38342a;color:#ffd17e}
  <div class="number accent" id="duration">00:00:00</div>
  <div class="progress"><div id="workoutProgress" style="width:0%"></div></div>
  <p id="setProgress">0 Sätze abgeschlossen</p>
+ <button class="full workout-close" onclick="finishWorkout()">TRAINING BEENDEN</button>
+ <button class="secondary full workout-close" onclick="cancelWorkout()">TRAINING ABBRECHEN</button>
+ <p class="small workout-close-status" role="status" aria-live="polite" hidden></p>
 </div>
 <div id="workoutExercises"></div>
 <div class="card">
@@ -372,9 +380,11 @@ nav button.active{background:#38342a;color:#ffd17e}
  <div class="timer" id="timer">01:30</div>
  <button class="full" onclick="startTimer(90)">90 SEKUNDEN</button>
  <button class="secondary full" onclick="startTimer(120)">120 SEKUNDEN</button>
- <button class="secondary full" onclick="stopTimer()">STOPP</button>
+ <button class="secondary full" onclick="stopTimer()">PAUSENTIMER STOPPEN</button>
 </div>
-<button class="full" onclick="finishWorkout()">TRAINING BEENDEN</button>
+<button class="full workout-close" onclick="finishWorkout()">TRAINING BEENDEN</button>
+<button class="secondary full workout-close" onclick="cancelWorkout()">TRAINING ABBRECHEN</button>
+<p class="small workout-close-status" role="status" aria-live="polite" hidden></p>
 </section>
 
 <section id="library" class="page">
@@ -484,7 +494,9 @@ const SUPABASE_KEY='sb_publishable_nqndB_kPHFZJRTJ2domVWg_Amxrag29';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let cloudSaveTimer=null;
+let cloudSaveQueue=Promise.resolve(true);
 let appStarted=false;
+let endingWorkout=false;
 const getData=k=>JSON.parse(localStorage.getItem(k)||'[]');
 const saveData=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));scheduleCloudSave();};
 function showAuthMessage(message){document.getElementById('authMessage').textContent=message;}
@@ -511,7 +523,16 @@ async function signIn(){
  if(error){showAuthMessage('Anmeldung fehlgeschlagen: Bitte E-Mail-Adresse und Passwort prüfen. ('+error.message+')');return;}
  await activateUser(data.user);
 }
-async function signOut(){await supabaseClient.auth.signOut();currentUser=null;document.getElementById('appShell').hidden=true;document.getElementById('authScreen').hidden=false;showAuthMessage('Du bist abgemeldet.');}
+async function signOut(){
+ if(endingWorkout)return;
+ await supabaseClient.auth.signOut();
+ clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+ stopTimer();clearInterval(clockInterval);clockInterval=null;
+ currentUser=null;session=null;appStarted=false;
+ document.getElementById('appShell').hidden=true;
+ document.getElementById('authScreen').hidden=false;
+ showAuthMessage('Du bist abgemeldet.');
+}
 function localSnapshot(){return {sessions:getData('sessions'),plans:JSON.parse(localStorage.getItem('plans')||'null')||defaults,activeWorkout:JSON.parse(localStorage.getItem('activeWorkout')||'null'),food:getData('food')};}
 function applySnapshot(data){
  if(!data)return;
@@ -523,11 +544,26 @@ function applySnapshot(data){
  session=JSON.parse(localStorage.getItem('activeWorkout')||'null');
  if(!session||!session.started)session=null;
 }
-function scheduleCloudSave(){if(!currentUser)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudData,900);}
-async function saveCloudData(){
- if(!currentUser)return;
- const {error}=await supabaseClient.from('user_data').upsert({user_id:currentUser.id,data:localSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
- if(error)console.error('Cloud-Speicherung fehlgeschlagen:',error.message);
+function scheduleCloudSave(){
+ if(!currentUser||endingWorkout)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;saveCloudData();},900);
+}
+// Queue all writes from this app so a previous active-workout snapshot cannot
+// arrive after the final snapshot and bring a completed workout back.
+function saveCloudData(snapshot=localSnapshot()){
+ if(!currentUser)return Promise.resolve(false);
+ const userId=currentUser.id;
+ const payload={user_id:userId,data:snapshot,updated_at:new Date().toISOString()};
+ cloudSaveQueue=cloudSaveQueue.then(async()=>{
+  if(!currentUser||currentUser.id!==userId)return false;
+  try{
+   const {error}=await supabaseClient.from('user_data').upsert(payload,{onConflict:'user_id'});
+   if(error){console.error('Cloud-Speicherung fehlgeschlagen:',error.message);return false;}
+   return true;
+  }catch(error){console.error('Cloud-Speicherung fehlgeschlagen:',error);return false;}
+ });
+ return cloudSaveQueue;
 }
 async function activateUser(user){
  currentUser=user;showAuthMessage('Daten werden geladen …');
@@ -586,6 +622,7 @@ function escapeHTML(v){
 }
 
 function showPage(id,btn){
+ if(endingWorkout)return;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -627,6 +664,7 @@ function editPlan(k){
 }
 
 function savePlan(){
+ if(endingWorkout)return;
  let selected=[...document.querySelectorAll('#editorExercises input:checked')]
  .map(x=>x.value);
  if(!selected.length)return alert('Bitte Übungen auswählen.');
@@ -638,14 +676,22 @@ function savePlan(){
  alert('Trainingsplan gespeichert.');
 }
 
+function openWorkout(){
+ if(!session||endingWorkout)return;
+ document.getElementById('workoutTitle').textContent='Training '+session.plan;
+ showPage('workout',document.querySelectorAll('nav button')[1]);
+ renderWorkout();
+ updateDuration();
+ if(clockInterval===null)clockInterval=setInterval(updateDuration,1000);
+ window.scrollTo(0,0);
+}
+
 function startPlan(k){
- if(session)return alert('Es läuft bereits ein Training.');
+ if(endingWorkout)return;
+ if(session){openWorkout();return;}
  session={plan:k,started:Date.now(),exercises:[]};
  saveData('activeWorkout',session);
- document.getElementById('workoutTitle').textContent='Training '+k;
- renderWorkout();
- showPage('workout',document.querySelectorAll('nav button')[1]);
- clockInterval=setInterval(updateDuration,1000);
+ openWorkout();
 }
 
 function fieldId(name,i,type){
@@ -693,6 +739,7 @@ function renderWorkout(){
 }
 
 function saveSet(encoded,i){
+ if(!session||endingWorkout)return;
  let name=decodeURIComponent(encoded);
  let kg=Number(document.getElementById(fieldId(name,i,'kg')).value);
  let reps=Number(document.getElementById(fieldId(name,i,'reps')).value);
@@ -705,6 +752,7 @@ function saveSet(encoded,i){
 }
 
 function addExtraSet(encoded){
+ if(!session||endingWorkout)return;
  let name=decodeURIComponent(encoded);
  getExercise(name).sets.push(null);
  saveData('activeWorkout',session);
@@ -729,6 +777,7 @@ function updateDuration(){
 }
 
 function startTimer(seconds){
+ if(!session||endingWorkout)return;
  stopTimer();
  timerRemaining=seconds;
  renderTimer();
@@ -753,25 +802,58 @@ function renderTimer(){
  String(timerRemaining%60).padStart(2,'0');
 }
 
-function finishWorkout(){
- if(!session||!session.exercises.some(e=>e.sets.some(Boolean)))
- return alert('Bitte mindestens einen Satz speichern.');
- if(!confirm('Training beenden und speichern?'))return;
- let sessions=getSessions();
- sessions.unshift({
- plan:session.plan,started:session.started,ended:Date.now(),
- exercises:session.exercises.map(e=>({
- name:e.name,sets:e.sets.filter(Boolean)
- }))
+function finishWorkout(){return endWorkout(true);}
+function cancelWorkout(){return endWorkout(false);}
+
+function setWorkoutCloseStatus(busy,message=''){
+ endingWorkout=busy;
+ document.querySelectorAll('.workout-close').forEach(b=>b.disabled=busy);
+ document.querySelectorAll('.workout-close-status').forEach(el=>{
+  el.textContent=message;el.hidden=!message;
  });
- saveData('sessions',sessions);
- session=null;
- localStorage.removeItem('activeWorkout');
+}
+
+async function endWorkout(keepSets){
+ if(!session||endingWorkout)return;
+ const active=session;
+ const completed=(active.exercises||[]).map(e=>({
+  name:e.name,sets:(e.sets||[]).filter(Boolean)
+ })).filter(e=>e.sets.length);
+ const count=completed.reduce((n,e)=>n+e.sets.length,0);
+ const save=keepSets&&count>0;
+ const question=save
+  ?'Training beenden und '+count+' gespeicherte Sätze in die Historie übernehmen?'
+  :count>0
+   ?'Training wirklich abbrechen? Die '+count+' gespeicherten Sätze dieses laufenden Trainings werden verworfen. Frühere Trainings bleiben erhalten.'
+   :'Training ohne gespeicherte Sätze beenden? Es wird kein Eintrag in der Historie erstellt.';
+ if(!confirm(question))return;
+
+ setWorkoutCloseStatus(true,'Training wird beendet. Bitte App geöffnet lassen …');
  stopTimer();
- clearInterval(clockInterval);
- update();
- showPage('history',document.querySelectorAll('nav button')[3]);
- alert('Training erfolgreich gespeichert!');
+ clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+ const snapshot=localSnapshot();
+ const sessions=snapshot.sessions.slice();
+ if(save&&!sessions.some(s=>s.started===active.started&&s.plan===active.plan)){
+  sessions.unshift({plan:active.plan,started:active.started,ended:Date.now(),exercises:completed});
+ }
+ // First synchronize the final snapshot. On failure, leave the original
+ // workout and its sets intact, so the user can try again without data loss.
+ const success=await saveCloudData({...snapshot,sessions,activeWorkout:null});
+ if(!success){
+  setWorkoutCloseStatus(false,'Nicht beendet: Cloud-Verbindung prüfen und erneut versuchen.');
+  alert('Training konnte noch nicht beendet werden. Deine Daten bleiben erhalten. Bitte Internetverbindung prüfen und erneut versuchen.');
+  return;
+ }
+ localStorage.setItem('sessions',JSON.stringify(sessions));
+ localStorage.removeItem('activeWorkout');
+ session=null;
+ clearInterval(clockInterval);clockInterval=null;
+ timerRemaining=90;renderTimer();
+ document.getElementById('duration').textContent='00:00:00';
+ setWorkoutCloseStatus(false);
+ showPage(save?'history':'home',document.querySelectorAll('nav button')[save?3:0]);
+ window.scrollTo(0,0);
+ alert(save?'Training beendet und in der Historie gespeichert!':'Training beendet. Es wurde kein neuer Historieneintrag angelegt.');
 }
 
 
@@ -964,6 +1046,7 @@ function renderHistory(){
 }
 
 function addFood(){
+ if(endingWorkout)return;
  let name=document.getElementById('foodName').value.trim();
  let calories=Number(document.getElementById('foodCalories').value);
  let protein=Number(document.getElementById('foodProtein').value);
@@ -987,6 +1070,8 @@ function addFood(){
 
 function update(){
  let sessions=getSessions();
+ document.getElementById('newTrainingControls').hidden=!!session;
+ document.getElementById('runningTrainingControls').hidden=!session;
 
  document.getElementById('totalSessions').textContent=sessions.length;
  document.getElementById('historyCount').textContent=sessions.length;
@@ -1125,13 +1210,14 @@ function renderAnalysis(){
 }
 
 function startApp(){
- if(appStarted){update();renderAnalysis();return;}
  appStarted=true;
  session=getData('activeWorkout');
  if(!session||!session.started)session=null;
- update();
+ stopTimer();clearInterval(clockInterval);clockInterval=null;
+ setWorkoutCloseStatus(false);
+ if(session)openWorkout();
+ else showPage('home',document.querySelectorAll('nav button')[0]);
  renderAnalysis();
- if(session){showPage('workout',document.querySelectorAll('nav button')[1]);renderWorkout();clockInterval=setInterval(updateDuration,1000);}
 }
 initAuth();
 </script>
