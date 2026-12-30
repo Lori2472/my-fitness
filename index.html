@@ -150,11 +150,30 @@ nav button{
 #authMessage{min-height:28px;color:#f5a623;font-size:16px}
 #appShell[hidden],#authScreen[hidden]{display:none!important}
 #appShell{display:block}
+
+/* Anatomische Muskelkarten */
+.muscle-panel{background:#202529;border:1px solid #41474d;border-radius:14px;padding:14px;margin:12px 0}
+.muscle-panel h4{margin:0 0 8px;color:#f5a623;font-size:19px}
+.muscle-views{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.muscle-view{min-width:0;text-align:center;background:#171b1e;border-radius:10px;padding:8px 4px}
+.muscle-view svg{width:100%;max-width:190px;height:auto;display:block;margin:auto}
+.muscle-view span{font-size:14px;color:#bbc0c5}
+.body-base{fill:#626b72;stroke:#aab1b6;stroke-width:1.4;stroke-linejoin:round}
+.muscle{fill:#41494f;stroke:#9ba3a9;stroke-width:1;stroke-linejoin:round}
+.muscle.primary{fill:#f5a623;stroke:#ffd27a;stroke-width:1.4}
+.muscle.secondary{fill:#e8c45c;stroke:#fff0ad;stroke-width:1.2}
+.muscle-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:#d7dadd}
+.legend-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend-primary{background:#f5a623}.legend-secondary{background:#e8c45c}
+.muscle-note{font-size:13px!important;margin:8px 0 0!important;color:#aeb5ba!important;text-align:center}
+@media(max-width:360px){.muscle-panel{padding:9px}.muscle-view{padding:5px 1px}}
+
 </style>
 </head>
 <body>
 <div id="authScreen">
  <h2>MY FITNESS – Anmeldung</h2>
+<p style="font-size:13px;color:#f5a623">Version 4.3 · Anatomie</p>
  <p>Bitte melde dich an oder erstelle ein Konto. Deine Trainingsdaten werden danach sicher deinem persönlichen Konto zugeordnet.</p>
  <label for="authEmail">E-Mail-Adresse</label>
  <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.ch">
@@ -167,6 +186,7 @@ nav button{
 <div id="appShell" hidden>
 <header>
 <h1>MY FITNESS</h1>
+<p style="font-size:13px;color:#f5a623">Version 4.3 · Anatomie</p>
 <p>Dein persönlicher Fitnessbegleiter</p>
 </header>
 
@@ -187,8 +207,8 @@ nav button{
 
 <div class="card">
  <h2>Dein Ziel</h2>
- <p>Muskelaufbau und Fettabbau</p>
- <p class="accent">Jedes Training bringt dich weiter!</p>
+ <p>Kraft, Beweglichkeit und Wohlbefinden</p>
+ <p class="accent">Trainiere regelmässig und gönne dir Erholung.</p>
 </div>
 
 <div class="card">
@@ -625,6 +645,65 @@ function finishWorkout(){
 }
 
 
+
+const muscleTargets={
+ 'Bankdrücken':{primary:['chest'],secondary:['triceps','frontDelts']},
+ 'Brustpresse':{primary:['chest'],secondary:['triceps','frontDelts']},
+ 'Butterfly':{primary:['chest'],secondary:['frontDelts']},
+ 'Latzug':{primary:['lats'],secondary:['biceps','upperBack']},
+ 'Rudern am Kabelzug':{primary:['upperBack','lats'],secondary:['biceps','rearDelts']},
+ 'Rudern mit Kurzhantel':{primary:['lats','upperBack'],secondary:['biceps','rearDelts']},
+ 'Kniebeugen':{primary:['quads','glutes'],secondary:['hamstrings','calves','abs']},
+ 'Beinpresse':{primary:['quads','glutes'],secondary:['hamstrings','calves']},
+ 'Beinstrecker':{primary:['quads'],secondary:[]},
+ 'Beinbeuger':{primary:['hamstrings'],secondary:['calves']},
+ 'Wadenheben':{primary:['calves'],secondary:[]},
+ 'Schulterdrücken':{primary:['frontDelts','sideDelts'],secondary:['triceps','upperChest']},
+ 'Seitheben':{primary:['sideDelts'],secondary:['upperTraps']},
+ 'Reverse Butterfly':{primary:['rearDelts'],secondary:['upperBack']},
+ 'Bizepscurls':{primary:['biceps'],secondary:['forearms']},
+ 'Trizepsdrücken':{primary:['triceps'],secondary:[]},
+ 'Bauchmaschine':{primary:['abs'],secondary:['obliques']},
+ 'Plank':{primary:['abs','obliques'],secondary:['glutes','frontDelts']}
+};
+
+function muscleMapSVG(view, targets){
+ const active=id=>targets.primary.includes(id)||(id==='upperChest'&&targets.primary.includes('chest'))?'primary':targets.secondary.includes(id)?'secondary':'';
+ const front=view==='front';
+ const shapes=front?[
+ ['frontDelts','M42 27 Q32 24 29 34 L34 43 Q41 42 44 35 Z'],['frontDelts','M58 27 Q68 24 71 34 L66 43 Q59 42 56 35 Z'],
+ ['sideDelts','M32 29 Q26 30 25 38 L29 43 L34 39 L35 31 Z'],['sideDelts','M68 29 Q74 30 75 38 L71 43 L66 39 L65 31 Z'],
+ ['chest','M39 39 Q48 34 50 43 L49 53 Q41 54 37 48 Z'],['chest','M61 39 Q52 34 50 43 L51 53 Q59 54 63 48 Z'],
+ ['upperChest','M39 35 Q50 30 61 35 L60 41 Q50 38 40 41 Z'],
+ ['biceps','M29 43 Q24 45 25 55 L29 63 Q34 58 33 48 Z'],['biceps','M71 43 Q76 45 75 55 L71 63 Q66 58 67 48 Z'],
+ ['forearms','M25 63 L29 63 L31 82 L26 84 Z'],['forearms','M71 63 L75 63 L74 84 L69 82 Z'],
+ ['abs','M43 54 Q50 51 57 54 L56 76 Q50 80 44 76 Z'],
+ ['obliques','M37 53 L43 55 L43 74 L38 70 Z'],['obliques','M63 53 L57 55 L57 74 L62 70 Z'],
+ ['quads','M39 80 Q45 78 49 82 L48 112 L39 111 Q35 96 39 80 Z'],['quads','M61 80 Q55 78 51 82 L52 112 L61 111 Q65 96 61 80 Z'],
+ ['calves','M40 117 L48 117 L47 148 L41 148 Z'],['calves','M60 117 L52 117 L53 148 L59 148 Z']
+ ]:[
+ ['upperTraps','M40 28 Q50 23 60 28 L64 38 L50 43 L36 38 Z'],
+ ['rearDelts','M36 31 Q28 28 28 39 L35 47 L42 39 Z'],['rearDelts','M64 31 Q72 28 72 39 L65 47 L58 39 Z'],
+ ['upperBack','M42 39 L58 39 L61 56 L50 63 L39 56 Z'],
+ ['lats','M39 44 L44 48 L43 71 L35 67 L33 52 Z'],['lats','M61 44 L56 48 L57 71 L65 67 L67 52 Z'],
+ ['triceps','M28 43 Q23 46 25 57 L30 64 L35 52 Z'],['triceps','M72 43 Q77 46 75 57 L70 64 L65 52 Z'],
+ ['forearms','M25 64 L30 64 L31 83 L26 84 Z'],['forearms','M70 64 L75 64 L74 84 L69 83 Z'],
+ ['glutes','M39 73 Q50 69 61 73 L62 88 Q50 94 38 88 Z'],
+ ['hamstrings','M39 90 L49 91 L48 116 L39 116 Q35 103 39 90 Z'],['hamstrings','M61 90 L51 91 L52 116 L61 116 Q65 103 61 90 Z'],
+ ['calves','M40 118 L48 118 L47 148 L41 148 Z'],['calves','M60 118 L52 118 L53 148 L59 148 Z']
+ ];
+ const body='<path class="body-base" d="M44 13 Q50 8 56 13 Q60 18 57 25 L62 28 Q70 27 75 34 L81 57 Q82 62 77 64 L73 60 L70 47 L68 68 Q67 73 64 76 L64 84 L67 91 L63 116 L61 150 L53 151 L50 119 L47 151 L39 150 L37 116 L33 91 L36 84 L36 76 Q33 73 32 68 L30 47 L27 60 L23 64 Q18 62 19 57 L25 34 Q30 27 38 28 L43 25 Q40 18 44 13 Z"/>';
+ const paths=shapes.map(([id,d])=>'<path class="muscle '+active(id)+'" d="'+d+'"/>').join('');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" role="img" aria-label="'+(front?'Vorderansicht':'Rückansicht')+' der Muskulatur">'+body+paths+'</svg>';
+}
+
+function renderMuscleMap(name){
+ const t=muscleTargets[name]||{primary:[],secondary:[]};
+ const labels={chest:'Brust',upperChest:'obere Brust',frontDelts:'vordere Schulter',sideDelts:'seitliche Schulter',rearDelts:'hintere Schulter',triceps:'Trizeps',biceps:'Bizeps',forearms:'Unterarme',abs:'Bauch',obliques:'seitliche Bauchmuskeln',quads:'Oberschenkel vorn',hamstrings:'Oberschenkel hinten',calves:'Waden',lats:'breiter Rückenmuskel',upperBack:'oberer Rücken',upperTraps:'Trapezmuskel',glutes:'Gesäss'};
+ const names=ids=>ids.map(id=>labels[id]).join(', ')||'–';
+ return '<div class="muscle-panel" data-version="4.3"><h4>Beanspruchte Muskulatur</h4><div class="muscle-views"><div class="muscle-view">'+muscleMapSVG('front',t)+'<span>Vorderseite</span></div><div class="muscle-view">'+muscleMapSVG('back',t)+'<span>Rückseite</span></div></div><div class="muscle-legend"><span><i class="legend-dot legend-primary"></i>Hauptmuskulatur</span><span><i class="legend-dot legend-secondary"></i>Unterstützend</span></div><p class="muscle-note">Schematische Darstellung – die tatsächliche Belastung hängt von Ausführung und Gerät ab.</p><p><b>Hauptmuskulatur:</b> '+names(t.primary)+'</p><p><b>Unterstützend:</b> '+names(t.secondary)+'</p></div>';
+}
+
 function renderLibrary(){
 
  let q=(document.getElementById('searchExercise').value||'').toLowerCase();
@@ -684,6 +763,7 @@ function renderLibrary(){
    </button>
 
    <div id="exerciseDetail${exercises.indexOf(e)}" style="display:none">
+    ${renderMuscleMap(e.name)}
     <div class="card">
      <h3>Ausführung</h3>
      <p>${escapeHTML(instructions[e.name]||'Übung kontrolliert und mit stabiler Körperhaltung ausführen.')}</p>
